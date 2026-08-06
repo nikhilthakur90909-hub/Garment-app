@@ -8,12 +8,125 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background: #f0f2f5; -webkit-tap-highlight-color: transparent; }
         
-        .app-container { max-width: 420px; margin: 0 auto; background: #f8f9fa; min-height: 100vh; position: relative; }
+        .app-container { max-width: 420px; margin: 0 auto; background: #f8f9fa; min-height: 100vh; position: relative; overflow: hidden; }
         
+        /* ===== SPLASH SCREEN ===== */
+        .splash-screen {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: splashFadeOut 0.8s ease forwards;
+            animation-delay: 2.5s;
+        }
+        
+        .splash-content {
+            text-align: center;
+            animation: splashScaleIn 0.6s ease-out;
+        }
+        
+        .splash-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: splashBounce 1s ease infinite;
+            display: block;
+        }
+        
+        .splash-text {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            animation: splashSlideUp 0.8s ease-out 0.3s both;
+        }
+        
+        .splash-subtext {
+            color: rgba(255,255,255,0.85);
+            font-size: 14px;
+            font-weight: 500;
+            animation: splashSlideUp 0.8s ease-out 0.5s both;
+        }
+        
+        .splash-loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            margin-top: 30px;
+            animation: splashSpin 1s linear infinite;
+        }
+        
+        @keyframes splashScaleIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes splashSlideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes splashBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes splashSpin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes splashFadeOut {
+            from { opacity: 1; visibility: visible; }
+            to { opacity: 0; visibility: hidden; }
+        }
+        
+        /* ===== HEADER ===== */
         .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; text-align: center; color: white; position: sticky; top: 0; z-index: 100; }
         .header h1 { font-size: 22px; margin-bottom: 4px; }
         .header p { font-size: 12px; opacity: 0.9; }
         
+        /* ===== SEARCH BAR ===== */
+        .search-bar-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 0 16px 16px 16px;
+            position: sticky;
+            top: 64px;
+            z-index: 99;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.95);
+            color: #2d3748;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .search-input::placeholder { color: #a0aec0; }
+        
+        .search-icon {
+            position: absolute;
+            left: 28px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #a0aec0;
+            pointer-events: none;
+        }
+        
+        .search-wrapper { position: relative; }
+        
+        /* ===== MENU ===== */
         .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
         .menu-card { background: white; border-radius: 14px; padding: 18px 12px; text-align: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 2px solid transparent; transition: all 0.25s ease; }
         .menu-card:active { transform: scale(0.97); }
@@ -21,6 +134,7 @@
         .menu-title { font-size: 13px; font-weight: 700; color: #2d3748; }
         .menu-subtitle { font-size: 10px; color: #a0aec0; margin-top: 4px; }
         
+        /* ===== SCREENS ===== */
         .screen { display: none; padding: 16px; animation: fadeIn 0.3s ease; }
         .screen.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -79,11 +193,28 @@
         .btn-vendor { width: 100%; background: #4299e1; color: white; border: none; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 10px; }
         
         .hidden { display: none !important; }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: #a0aec0;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
 
 <div class="app-container">
+    
+    <!-- SPLASH SCREEN -->
+    <div class="splash-screen" id="splash-screen">
+        <div class="splash-content">
+            <span class="splash-icon">🏭</span>
+            <div class="splash-text">nikhil software</div>
+            <div class="splash-subtext">mai swagat hai apka</div>
+            <div class="splash-loader"></div>
+        </div>
+    </div>
     
     <!-- HEADER -->
     <div class="header">
@@ -91,63 +222,71 @@
         <p>Garment Production System</p>
     </div>
     
+    <!-- SEARCH BAR -->
+    <div class="search-bar-container" id="search-bar-container">
+        <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="global-search" placeholder="Search Lot No, Party Name, Fabric Type..." oninput="globalSearch()">
+        </div>
+    </div>
+    
     <!-- MENU -->
     <div id="menu" class="menu-grid">
-        <div class="menu-card" onclick="openScreen('screen-po')">
+        <div class="menu-card" onclick="openScreen('screen-po')" data-search="po purchase order vendor product">
             <span class="menu-icon">📋</span>
             <div class="menu-title">Purchase Order</div>
             <div class="menu-subtitle">Photo & Narration</div>
         </div>
         
-        <div class="menu-card" onclick="openScreen('screen-fabric')">
+        <div class="menu-card" onclick="openScreen('screen-fabric')" data-search="fabric purchase raw material cotton silk polyester supplier">
             <span class="menu-icon">🧵</span>
             <div class="menu-title">Purchase Fabric</div>
             <div class="menu-subtitle">Raw Material</div>
         </div>
         
-        <div class="menu-card" onclick="openScreen('screen-fabric-issue')">
+        <div class="menu-card" onclick="openScreen('screen-fabric-issue')" data-search="fabric issue party">
             <span class="menu-icon">📤</span>
             <div class="menu-title">Fabric Issue</div>
             <div class="menu-subtitle">Issue to Party</div>
         </div>
         
-        <div class="menu-card" onclick="openScreen('screen-cutting')">
+        <div class="menu-card" onclick="openScreen('screen-cutting')" data-search="cutting lot number generate consume">
             <span class="menu-icon">✂️</span>
             <div class="menu-title">Cutting & Lot No.</div>
             <div class="menu-subtitle">Generate / Consume</div>
         </div>
         
-        <div class="menu-card" onclick="openScreen('screen-lot-stitch')">
+        <div class="menu-card" onclick="openScreen('screen-lot-stitch')" data-search="lot issue stitching vendor">
             <span class="menu-icon">🪡</span>
             <div class="menu-title">Lot Issue - Stitch</div>
             <div class="menu-subtitle">To Stitching</div>
         </div>
         
-        <div class="menu-card" onclick="openScreen('screen-lot-receive')">
+        <div class="menu-card" onclick="openScreen('screen-lot-receive')" data-search="lot receive stitching vendor">
             <span class="menu-icon">📥</span>
             <div class="menu-title">Lot Receive</div>
             <div class="menu-subtitle">From Stitching</div>
         </div>
         
-        <div class="menu-card" onclick="openScreen('screen-finishing')">
+        <div class="menu-card" onclick="openScreen('screen-finishing')" data-search="finishing ironing packing tagging folding">
             <span class="menu-icon">✨</span>
             <div class="menu-title">Finishing</div>
             <div class="menu-subtitle">Final Touch</div>
         </div>
         
-        <div class="menu-card" onclick="openScreen('screen-barcode')">
+        <div class="menu-card" onclick="openScreen('screen-barcode')" data-search="barcode print label generate">
             <span class="menu-icon">🏷️</span>
             <div class="menu-title">Barcode Print</div>
             <div class="menu-subtitle">Generate Labels</div>
         </div>
         
-        <div class="menu-card" onclick="openScreen('screen-scan')">
+        <div class="menu-card" onclick="openScreen('screen-scan')" data-search="scan barcode inventory camera">
             <span class="menu-icon">📷</span>
             <div class="menu-title">Scan Barcode</div>
             <div class="menu-subtitle">Inventory Scan</div>
         </div>
         
-        <div class="menu-card" onclick="openScreen('screen-stock')">
+        <div class="menu-card" onclick="openScreen('screen-stock')" data-search="stock in out search vendor statement">
             <span class="menu-icon">📦</span>
             <div class="menu-title">Stock In/Out</div>
             <div class="menu-subtitle">Search & Vendor</div>
@@ -600,26 +739,69 @@
 </div>
 
 <script>
-    // Navigation
+    // ===== SPLASH SCREEN =====
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            var splash = document.getElementById('splash-screen');
+            if (splash) {
+                splash.style.display = 'none';
+            }
+        }, 3300);
+    });
+    
+    // ===== NAVIGATION =====
     function openScreen(screenId) {
         document.getElementById('menu').style.display = 'none';
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('search-bar-container').style.display = 'none';
+        document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
         document.getElementById(screenId).classList.add('active');
         window.scrollTo(0, 0);
     }
     
     function goBack() {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
         document.getElementById('menu').style.display = 'grid';
+        document.getElementById('search-bar-container').style.display = 'block';
         window.scrollTo(0, 0);
     }
     
-    // Photo Preview
+    // ===== GLOBAL SEARCH =====
+    function globalSearch() {
+        var query = document.getElementById('global-search').value.toLowerCase().trim();
+        var cards = document.querySelectorAll('.menu-card');
+        var hasResults = false;
+        
+        cards.forEach(function(card) {
+            var searchData = card.getAttribute('data-search') || '';
+            var title = card.querySelector('.menu-title').textContent.toLowerCase();
+            var subtitle = card.querySelector('.menu-subtitle').textContent.toLowerCase();
+            
+            if (query === '' || searchData.includes(query) || title.includes(query) || subtitle.includes(query)) {
+                card.style.display = 'block';
+                hasResults = true;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        
+        var existingNoResults = document.getElementById('no-search-results');
+        if (existingNoResults) existingNoResults.remove();
+        
+        if (!hasResults && query !== '') {
+            var noResults = document.createElement('div');
+            noResults.id = 'no-search-results';
+            noResults.className = 'no-results';
+            noResults.innerHTML = '🔍 No results found for "' + query + '"';
+            document.getElementById('menu').appendChild(noResults);
+        }
+    }
+    
+    // ===== PHOTO PREVIEW =====
     function previewPhoto(input, previewId) {
         if (input.files && input.files[0]) {
-            const reader = new FileReader();
+            var reader = new FileReader();
             reader.onload = function(e) {
-                const img = document.getElementById(previewId);
+                var img = document.getElementById(previewId);
                 img.src = e.target.result;
                 img.classList.remove('hidden');
                 input.parentElement.querySelector('.photo-upload-icon').style.display = 'none';
@@ -629,31 +811,31 @@
         }
     }
     
-    // Fabric Total Calculator
+    // ===== FABRIC TOTAL CALCULATOR =====
     function calcFabricTotal() {
-        const qty = parseFloat(document.getElementById('fab-qty').value) || 0;
-        const rate = parseFloat(document.getElementById('fab-rate').value) || 0;
+        var qty = parseFloat(document.getElementById('fab-qty').value) || 0;
+        var rate = parseFloat(document.getElementById('fab-rate').value) || 0;
         document.getElementById('fab-total').value = qty && rate ? '₹' + (qty * rate).toLocaleString('en-IN') : '₹0';
     }
     
-    // Save Data (mock)
+    // ===== SAVE DATA =====
     function saveData(screenName, fieldIds) {
-        const data = {};
-        fieldIds.forEach(id => {
-            const el = document.getElementById(id);
+        var data = {};
+        fieldIds.forEach(function(id) {
+            var el = document.getElementById(id);
             if (el) data[id] = el.value;
         });
         console.log('Saved:', screenName, data);
         alert('✅ ' + screenName + ' saved successfully!\n\nData: ' + JSON.stringify(data, null, 2));
     }
     
-    // Finishing Save
+    // ===== FINISHING SAVE =====
     function saveFinishing() {
-        const processes = [];
-        ['fin-iron','fin-pack','fin-tag','fin-fold','fin-wash','fin-press'].forEach(id => {
+        var processes = [];
+        ['fin-iron','fin-pack','fin-tag','fin-fold','fin-wash','fin-press'].forEach(function(id) {
             if (document.getElementById(id).checked) processes.push(id.replace('fin-',''));
         });
-        const data = {
+        var data = {
             lot: document.getElementById('fin-lot').value,
             pieces: document.getElementById('fin-pieces').value,
             processes: processes,
@@ -663,63 +845,51 @@
         alert('✅ Finishing saved!\nProcesses: ' + processes.join(', '));
     }
     
-    // Barcode Preview
+    // ===== BARCODE PREVIEW =====
     function updateBarcodePreview() {
-        const lot = document.getElementById('bar-lot').value || 'LOT-2026-0844';
-        const size = document.getElementById('bar-size').value || 'M';
-        const color = document.getElementById('bar-color').value || 'Black';
+        var lot = document.getElementById('bar-lot').value || 'LOT-2026-0844';
+        var size = document.getElementById('bar-size').value || 'M';
+        var color = document.getElementById('bar-color').value || 'Black';
         document.getElementById('barcode-text').textContent = lot + ' | ' + size + ' | ' + color;
     }
     
-    // Scan Barcode
+    // ===== SCAN BARCODE =====
     function scanBarcode() {
-        const code = document.getElementById('scan-input').value || 'LOT-2026-0844';
-        const resultDiv = document.getElementById('scan-result');
-        resultDiv.innerHTML = `
-            <div style="background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 10px; padding: 16px;">
-                <div style="font-weight: 700; color: #22543d; margin-bottom: 6px;">✅ Found: ${code}</div>
-                <div style="font-size: 13px; color: #2f855a; line-height: 1.6;">
-                    Style: SH-101<br>
-                    Color: Navy Blue<br>
-                    Size: L<br>
-                    Stock: 500 pcs<br>
-                    Location: Rack A-12<br>
-                    Vendor: ABC Textiles
-                </div>
-            </div>
-        `;
+        var code = document.getElementById('scan-input').value || 'LOT-2026-0844';
+        var resultDiv = document.getElementById('scan-result');
+        resultDiv.innerHTML = '<div style="background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 10px; padding: 16px;"><div style="font-weight: 700; color: #22543d; margin-bottom: 6px;">✅ Found: ' + code + '</div><div style="font-size: 13px; color: #2f855a; line-height: 1.6;">Style: SH-101<br>Color: Navy Blue<br>Size: L<br>Stock: 500 pcs<br>Location: Rack A-12<br>Vendor: ABC Textiles</div></div>';
     }
     
-    // Stock Mode
-    let stockMode = 'in';
+    // ===== STOCK MODE =====
+    var stockMode = 'in';
     function setStockMode(mode) {
         stockMode = mode;
         alert('Mode set to: Stock ' + (mode === 'in' ? 'In (Receiving)' : 'Out (Dispatching)'));
     }
     
-    // Filter Stock
+    // ===== FILTER STOCK =====
     function filterStock() {
-        const search = document.getElementById('stock-search').value.toLowerCase();
-        document.querySelectorAll('.stock-card').forEach(card => {
-            const lot = card.getAttribute('data-lot').toLowerCase();
-            const style = card.getAttribute('data-style').toLowerCase();
-            const vendor = card.getAttribute('data-vendor').toLowerCase();
+        var search = document.getElementById('stock-search').value.toLowerCase();
+        document.querySelectorAll('.stock-card').forEach(function(card) {
+            var lot = card.getAttribute('data-lot').toLowerCase();
+            var style = card.getAttribute('data-style').toLowerCase();
+            var vendor = card.getAttribute('data-vendor').toLowerCase();
             card.style.display = (lot.includes(search) || style.includes(search) || vendor.includes(search)) ? 'block' : 'none';
         });
     }
     
-    // Vendor Statement
+    // ===== VENDOR STATEMENT =====
     function showVendorStatement() {
-        const el = document.getElementById('vendor-statement');
+        var el = document.getElementById('vendor-statement');
         el.style.display = el.style.display === 'none' ? 'block' : 'none';
     }
     
-    // Set today's date as default
-    document.querySelectorAll('input[type="date"]').forEach(input => {
+    // ===== SET DEFAULT DATES =====
+    document.querySelectorAll('input[type="date"]').forEach(function(input) {
         input.valueAsDate = new Date();
     });
     
-    // Generate random lot on load
+    // ===== GENERATE RANDOM LOT =====
     document.getElementById('auto-lot').textContent = 'LOT-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random() * 9000) + 1000);
 </script>
 
