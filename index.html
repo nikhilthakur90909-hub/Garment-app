@@ -10,164 +10,294 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f5f5f5; color: #111; }
-
-    /* ===== WELCOME ANIMATION ===== */
-    #welcome-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: #0f0f0f;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      animation: welcomeFadeOut 0.8s ease-in-out 2.8s forwards;
+    .app { display: flex; min-height: 100vh; }
+    .sidebar { 
+      width: 240px; background: #1a1a1a; color: #fff; padding: 20px 0; flex-shrink: 0; overflow-y: auto;
+      animation: slideInLeft 0.5s ease;
     }
-    .welcome-content {
-      text-align: center;
-      animation: welcomePop 1s ease-out forwards;
-      padding: 0 20px;
+    .sidebar-title { 
+      padding: 0 20px 20px; font-size: 18px; font-weight: 600; 
+      border-bottom: 1px solid #333; margin-bottom: 10px;
+      animation: fadeInDown 0.6s ease;
     }
-    .welcome-text {
-      font-size: clamp(24px, 5vw, 52px);
-      font-weight: 700;
-      color: #fff;
-      letter-spacing: 1px;
-      line-height: 1.3;
-      background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #54a0ff);
-      background-size: 300%;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      animation: gradientMove 3s ease infinite, welcomeSlideUp 0.8s ease-out forwards;
+    .nav-item { 
+      padding: 12px 20px; cursor: pointer; border-radius: 6px; margin: 2px 10px; 
+      font-size: 14px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+      display: flex; align-items: center; gap: 10px;
+      position: relative; overflow: hidden;
     }
-    .welcome-emoji {
-      font-size: clamp(48px, 8vw, 80px);
-      display: block;
-      margin-top: 20px;
-      animation: emojiWave 1.5s ease-in-out infinite, welcomeScaleIn 0.6s ease-out 0.3s both;
+    .nav-item::before {
+      content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0);
+      width: 3px; height: 60%; background: #fff; border-radius: 0 4px 4px 0;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .welcome-sub {
-      margin-top: 20px;
-      font-size: 14px;
-      color: #888;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      animation: welcomeFadeIn 1s ease-out 0.6s both;
+    .nav-item:hover::before { transform: translateY(-50%) scaleY(1); }
+    .nav-item:hover { background: rgba(255,255,255,0.08); transform: translateX(6px); }
+    .nav-item.active { 
+      background: #fff; color: #1a1a1a; font-weight: 500;
+      animation: fadeInLeft 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
-    .welcome-spinner {
-      margin-top: 32px;
-      width: 40px;
-      height: 40px;
-      border: 3px solid #333;
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite, welcomeFadeIn 1s ease-out 0.8s both;
+    .nav-item.active::before { background: #1a1a1a; transform: translateY(-50%) scaleY(1); }
+    .nav-item.active:hover { transform: translateX(6px) scale(1.02); }
+    .main { flex: 1; padding: 30px; overflow-y: auto; max-width: calc(100vw - 240px); animation: fadeInUp 0.4s ease; }
+    .header { 
+      display: flex; justify-content: space-between; align-items: center; 
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+      animation: fadeInLeft 0.5s ease;
     }
-
-    @keyframes welcomePop {
-      0% { transform: scale(0.8); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    .header h1 { font-size: 24px; font-weight: 600; animation: fadeInLeft 0.5s ease; }
+    .card { 
+      background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 20px; 
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      animation: fadeInUp 0.5s ease both;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative; overflow: hidden;
     }
-    @keyframes welcomeSlideUp {
-      0% { transform: translateY(30px); opacity: 0; }
-      100% { transform: translateY(0); opacity: 1; }
+    .card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, #111, #444, #111); background-size: 200% 100%;
+      opacity: 0; transition: opacity 0.3s;
     }
-    @keyframes welcomeScaleIn {
-      0% { transform: scale(0) rotate(-20deg); opacity: 0; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    .card:hover { 
+      transform: translateY(-6px); 
+      box-shadow: 0 20px 40px rgba(0,0,0,0.12);
     }
-    @keyframes welcomeFadeIn {
-      0% { opacity: 0; }
-      100% { opacity: 1; }
-    }
-    @keyframes welcomeFadeOut {
-      0% { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: scale(1.05); visibility: hidden; }
-    }
-    @keyframes gradientMove {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-    @keyframes emojiWave {
-      0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(15deg); }
-      75% { transform: rotate(-15deg); }
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* ===== APP STYLES ===== */
-    .app { display: flex; min-height: 100vh; opacity: 0; animation: appReveal 0.6s ease-out 2.6s forwards; }
-    @keyframes appReveal { to { opacity: 1; } }
-
-    .sidebar { width: 240px; background: #1a1a1a; color: #fff; padding: 20px 0; flex-shrink: 0; overflow-y: auto; }
-    .sidebar-title { padding: 0 20px 20px; font-size: 18px; font-weight: 600; border-bottom: 1px solid #333; margin-bottom: 10px; }
-    .nav-item { padding: 12px 20px; cursor: pointer; border-radius: 6px; margin: 2px 10px; font-size: 14px; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
-    .nav-item:hover { background: #333; }
-    .nav-item.active { background: #fff; color: #1a1a1a; font-weight: 500; }
-    .main { flex: 1; padding: 30px; overflow-y: auto; max-width: calc(100vw - 240px); }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
-    .header h1 { font-size: 24px; font-weight: 600; }
-    .card { background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card:hover::before { opacity: 1; animation: shimmer 2s infinite; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; animation: fadeInUp 0.4s ease both; }
     .form-group label { font-size: 13px; color: #666; font-weight: 500; }
-    input, select, textarea { font: inherit; border: 1px solid #ddd; border-radius: 8px; padding: 10px 14px; background: #fff; width: 100%; color: inherit; }
-    input:focus, select:focus, textarea:focus { outline: 2px solid #111; outline-offset: 2px; }
-    .btn { padding: 10px 18px; border-radius: 8px; border: 1px solid #ddd; background: #fff; font-weight: 500; cursor: pointer; transition: 0.2s; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
-    .btn:hover { background: #f5f5f5; }
-    .btn-primary { background: #111; color: #fff; border-color: #111; }
-    .btn-primary:hover { opacity: 0.9; }
+    input, select, textarea { 
+      font: inherit; border: 1px solid #ddd; border-radius: 8px; padding: 10px 14px; 
+      background: #fff; width: 100%; color: inherit;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    input:focus, select:focus, textarea:focus { 
+      outline: 2px solid #111; outline-offset: 2px;
+      transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      border-color: #111;
+    }
+    .btn { 
+      padding: 10px 18px; border-radius: 8px; border: 1px solid #ddd; background: #fff; 
+      font-weight: 500; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; gap: 6px;
+      position: relative; overflow: hidden;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn::after {
+      content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0;
+      border-radius: 50%; background: rgba(255,255,255,0.25);
+      transform: translate(-50%, -50%); transition: width 0.5s, height 0.5s;
+    }
+    .btn:active::after { width: 300px; height: 300px; }
+    .btn:hover { background: #f5f5f5; transform: translateY(-1px); }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { 
+      background: #111; color: #fff; border-color: #111;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .btn-primary:hover { 
+      background: #222; box-shadow: 0 8px 20px rgba(0,0,0,0.25); 
+      transform: translateY(-2px);
+    }
     .btn-danger { color: #d32f2f; border-color: #d32f2f; }
+    .btn-danger:hover { background: #ffebee; transform: translateY(-2px); }
     .btn-success { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+    .btn-success:hover { background: #388e3c; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(46,125,50,0.3); }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
-    th { font-weight: 600; color: #666; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    th { 
+      font-weight: 600; color: #666; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+      animation: fadeInDown 0.4s ease;
+    }
+    tr { 
+      animation: fadeInUp 0.4s ease both;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    tr:hover { 
+      background: #f8f9fa; transform: scale(1.005); 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); position: relative; z-index: 1;
+    }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .stat-card { padding: 20px; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .stat-value { font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .stat-card { 
+      padding: 20px; background: #fff; border-radius: 10px; 
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      animation: fadeInUp 0.6s ease both;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative; overflow: hidden;
+    }
+    .stat-card::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, #111, #555); transform: scaleX(0);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .stat-card:hover { 
+      transform: translateY(-4px) scale(1.02); 
+      box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+    }
+    .stat-card:hover::after { transform: scaleX(1); }
+    .stat-value { 
+      font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums;
+      animation: countUp 0.8s ease both;
+    }
     .stat-label { font-size: 13px; color: #666; margin-top: 4px; }
     .inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-    .inventory-item { border: 1px solid #eee; border-radius: 10px; padding: 16px; background: #fff; }
-    .inventory-img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; background: #f5f5f5; border: 1px solid #eee; }
-    .barcode-preview { padding: 30px; background: #fff; border-radius: 10px; text-align: center; margin: 20px 0; border: 1px solid #eee; }
-    .cart-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
-    .scanner-container { width: 100%; max-width: 500px; margin: 20px auto; }
-    .row-actions { opacity: 0; transition: opacity 0.2s; }
-    tr:hover .row-actions, tr:focus-within .row-actions { opacity: 1; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+    .inventory-item { 
+      border: 1px solid #eee; border-radius: 10px; padding: 16px; background: #fff;
+      animation: scaleIn 0.5s ease both;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .inventory-item:hover { 
+      transform: translateY(-8px) scale(1.02); 
+      box-shadow: 0 16px 32px rgba(0,0,0,0.12); border-color: #ddd;
+    }
+    .inventory-img { 
+      width: 80px; height: 80px; object-fit: cover; border-radius: 8px; 
+      background: #f5f5f5; border: 1px solid #eee;
+      transition: transform 0.3s;
+    }
+    .inventory-item:hover .inventory-img { transform: scale(1.08); }
+    .barcode-preview { 
+      padding: 30px; background: #fff; border-radius: 10px; text-align: center; 
+      margin: 20px 0; border: 1px solid #eee;
+      animation: scaleIn 0.5s ease;
+      transition: all 0.3s;
+    }
+    .barcode-preview:hover { transform: scale(1.02); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    .scanner-container { 
+      width: 100%; max-width: 500px; margin: 20px auto;
+      animation: fadeInUp 0.5s ease;
+    }
+    .scanner-container video { border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .cart-row { 
+      display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; 
+      align-items: center; padding: 10px 0; border-bottom: 1px solid #eee;
+      animation: fadeInUp 0.3s ease;
+      transition: all 0.2s;
+    }
+    .cart-row:hover { background: #f8f9fa; border-radius: 6px; padding: 10px 8px; }
+    .row-actions { opacity: 0; transition: all 0.2s; transform: translateX(-4px); }
+    tr:hover .row-actions, tr:focus-within .row-actions { opacity: 1; transform: translateX(0); }
+    .badge { 
+      display: inline-block; padding: 2px 8px; border-radius: 4px; 
+      font-size: 12px; font-weight: 500; animation: fadeInDown 0.4s ease;
+    }
     .badge-fabric { background: #e3f2fd; color: #1565c0; }
     .badge-garment { background: #f3e5f5; color: #6a1b9a; }
     .badge-general { background: #f5f5f5; color: #616161; }
-    @media (max-width: 768px) { .app { flex-direction: column; } .sidebar { width: 100%; display: flex; overflow-x: auto; padding: 10px; } .nav-item { white-space: nowrap; margin: 0 4px; } .main { max-width: 100%; padding: 16px; } }
-    @media print { .sidebar, .no-print, #welcome-overlay { display: none !important; } .main { padding: 0; max-width: 100%; } .card { box-shadow: none; border: 1px solid #000; break-inside: avoid; margin-bottom: 12px; } body { background: #fff; } }
+    .badge-low { background: #ffebee; color: #c62828; animation: pulse-soft 2s infinite; }
+    .toast-container {
+      position: fixed; top: 24px; right: 24px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 12px; pointer-events: none;
+    }
+    .toast {
+      padding: 14px 20px; border-radius: 10px; color: #fff; font-weight: 500;
+      font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      animation: toastIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex; align-items: center; gap: 10px;
+      min-width: 280px; pointer-events: auto;
+      backdrop-filter: blur(10px);
+    }
+    .toast.hiding { animation: toastOut 0.3s ease forwards; }
+    .toast-success { background: rgba(46,125,50,0.95); }
+    .toast-error { background: rgba(211,47,47,0.95); }
+    .toast-info { background: rgba(21,101,192,0.95); }
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%; animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+    .master-tabs { display: flex; gap: 8px; margin-bottom: 20px; animation: fadeInUp 0.4s ease; }
+    .master-tab { 
+      padding: 10px 20px; border-radius: 8px; cursor: pointer; 
+      background: #fff; border: 1px solid #ddd; font-weight: 500;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .master-tab:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .master-tab.active { background: #111; color: #fff; border-color: #111; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .pos-total { 
+      font-size: 24px; font-weight: 600; text-align: right; padding: 16px;
+      background: linear-gradient(135deg, #111, #333); color: #fff; border-radius: 10px;
+      animation: fadeInUp 0.5s ease; margin-top: 16px;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes pulse-soft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(100%) scale(0.9); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(100%) scale(0.9); }
+    }
+    .stagger-1 { animation-delay: 0.05s; }
+    .stagger-2 { animation-delay: 0.1s; }
+    .stagger-3 { animation-delay: 0.15s; }
+    .stagger-4 { animation-delay: 0.2s; }
+    .stagger-5 { animation-delay: 0.25s; }
+    .stagger-6 { animation-delay: 0.3s; }
+    .stagger-7 { animation-delay: 0.35s; }
+    .stagger-8 { animation-delay: 0.4s; }
+    @media (max-width: 768px) { 
+      .app { flex-direction: column; } 
+      .sidebar { width: 100%; display: flex; overflow-x: auto; padding: 10px; animation: fadeInDown 0.4s ease; } 
+      .nav-item { white-space: nowrap; margin: 0 4px; } 
+      .main { max-width: 100%; padding: 16px; } 
+      .toast-container { left: 16px; right: 16px; top: 16px; }
+      .toast { min-width: auto; width: 100%; }
+    }
+    @media print { 
+      .sidebar, .no-print, .toast-container { display: none !important; } 
+      .main { padding: 0; max-width: 100%; animation: none !important; } 
+      .card { box-shadow: none; border: 1px solid #000; break-inside: avoid; margin-bottom: 12px; animation: none !important; } 
+      body { background: #fff; } 
+    }
   </style>
+  <base target="_blank">
+<base target="_blank">
 </head>
 <body>
-  <!-- WELCOME ANIMATION OVERLAY -->
-  <div id="welcome-overlay">
-    <div class="welcome-content">
-      <div class="welcome-text">Nikhil Software Mai Apka Swagat Hai</div>
-      <span class="welcome-emoji">🤗</span>
-      <div class="welcome-sub">TexPro ERP</div>
-      <div class="welcome-spinner"></div>
-    </div>
-  </div>
-
   <div class="app">
     <aside class="sidebar">
       <div class="sidebar-title">TexPro ERP</div>
       <nav id="nav"></nav>
     </aside>
-    <main class="main">
+    <main class="main" id="main">
       <div class="header" id="header"></div>
       <div id="content"></div>
     </main>
   </div>
-
   <script>
+
     // ==================== DATA LAYER ====================
     const DB = {
       keys: {
@@ -191,37 +321,103 @@
     let activeTab = 'dashboard';
     let cart = [];
     let scanner = null;
+    let masterTab = 'items';
 
     const $ = id => document.getElementById(id);
     const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN') : '';
     const fmtCur = n => 'Rs.' + (parseFloat(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+    // ==================== ANIMATION UTILITIES ====================
+    const Anim = {
+      toastContainer: null,
+      init() {
+        if (!this.toastContainer) {
+          this.toastContainer = document.createElement('div');
+          this.toastContainer.className = 'toast-container';
+          document.body.appendChild(this.toastContainer);
+        }
+      },
+      show(msg, type = 'success', duration = 3000) {
+        this.init();
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        const icons = { success: '\u2713', error: '\u2715', info: '\u2139' };
+        toast.innerHTML = `<span style="font-size:18px">${icons[type]}</span><span>${msg}</span>`;
+        this.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add('hiding');
+          setTimeout(() => toast.remove(), 300);
+        }, duration);
+      },
+      stagger(selector, baseDelay = 60) {
+        requestAnimationFrame(() => {
+          document.querySelectorAll(selector).forEach((el, i) => {
+            el.style.animationDelay = `${i * baseDelay}ms`;
+          });
+        });
+      },
+      counter(el, target, duration = 1200) {
+        const numTarget = parseFloat(target) || 0;
+        const isInt = Number.isInteger(numTarget);
+        const start = performance.now();
+        const step = now => {
+          const progress = Math.min((now - start) / duration, 1);
+          const ease = 1 - Math.pow(1 - progress, 4);
+          const current = ease * numTarget;
+          if (isInt) el.textContent = Math.floor(current).toLocaleString('en-IN');
+          else el.textContent = 'Rs.' + current.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          if (progress < 1) requestAnimationFrame(step);
+          else {
+            if (isInt) el.textContent = numTarget.toLocaleString('en-IN');
+            else el.textContent = 'Rs.' + numTarget.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          }
+        };
+        requestAnimationFrame(step);
+      }
+    };
+
     // ==================== NAVIGATION ====================
     const TABS = [
-      { id: 'dashboard', label: 'Dashboard' },
-      { id: 'po', label: 'Purchase Order' },
-      { id: 'purchase', label: 'Purchase' },
-      { id: 'fabric', label: 'Fabric Issue' },
-      { id: 'cutting', label: 'Cutting Dept' },
-      { id: 'issueV', label: 'Issue to Vendor' },
-      { id: 'finish', label: 'Finishing' },
-      { id: 'barcode', label: 'Barcode' },
-      { id: 'pos', label: 'POS' },
-      { id: 'inventory', label: 'Inventory' },
-      { id: 'statements', label: 'Statements' },
-      { id: 'master', label: 'Master Data' }
+      { id: 'dashboard', label: 'Dashboard', icon: '\u2302' },
+      { id: 'po', label: 'Purchase Order', icon: '\u2709' },
+      { id: 'purchase', label: 'Purchase', icon: '\u270C' },
+      { id: 'fabric', label: 'Fabric Issue', icon: '\u25A0' },
+      { id: 'cutting', label: 'Cutting Dept', icon: '\u2702' },
+      { id: 'issueV', label: 'Issue to Vendor', icon: '\u27A1' },
+      { id: 'finish', label: 'Finishing', icon: '\u2714' },
+      { id: 'barcode', label: 'Barcode', icon: '\u2551' },
+      { id: 'pos', label: 'POS', icon: '\u20B9' },
+      { id: 'inventory', label: 'Inventory', icon: '\u25A1' },
+      { id: 'statements', label: 'Statements', icon: '\u2630' },
+      { id: 'master', label: 'Master Data', icon: '\u2699' }
     ];
 
     function renderNav() {
-      $('nav').innerHTML = TABS.map(t =>
-        `<div class="nav-item ${activeTab === t.id ? 'active' : ''}" onclick="setTab('${t.id}')">${t.label}</div>`
+      $('nav').innerHTML = TABS.map((t, i) =>
+        `<div class="nav-item ${activeTab === t.id ? 'active' : ''} stagger-${Math.min(i+1, 8)}" onclick="setTab('${t.id}')" style="animation-delay:${i*0.05}s">
+          <span>${t.icon}</span>${t.label}
+        </div>`
       ).join('');
     }
 
-    function setTab(t) {
+    const originalSetTab = function(t) {
       activeTab = t;
       if (scanner) { scanner.stop().catch(() => {}); scanner = null; }
       renderNav(); renderContent();
+    };
+
+    function setTab(t) {
+      const main = $('main');
+      main.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+      main.style.opacity = '0';
+      main.style.transform = 'translateY(10px)';
+      setTimeout(() => {
+        originalSetTab(t);
+        requestAnimationFrame(() => {
+          main.style.opacity = '1';
+          main.style.transform = 'translateY(0)';
+        });
+      }, 200);
     }
 
     function renderHeader(title, actions = '') {
@@ -277,6 +473,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = `${title}.csv`; a.click();
       URL.revokeObjectURL(url);
+      Anim.show('CSV exported successfully!', 'success');
     }
 
     // ==================== DASHBOARD ====================
@@ -287,14 +484,20 @@
             pay = DB.get('payments').reduce((a, x) => a + (parseFloat(x.amount) || 0), 0);
       $('content').innerHTML = `
         <div class="stats">
-          <div class="stat-card"><div class="stat-value">${po}</div><div class="stat-label">Purchase Orders</div></div>
-          <div class="stat-card"><div class="stat-value">${pu}</div><div class="stat-label">Purchases</div></div>
-          <div class="stat-card"><div class="stat-value">${sa}</div><div class="stat-label">POS Sales</div></div>
-          <div class="stat-card"><div class="stat-value">${it}</div><div class="stat-label">Products</div></div>
-          <div class="stat-card"><div class="stat-value">${fmtCur(pay)}</div><div class="stat-label">Total Payments</div></div>
+          <div class="stat-card stagger-1"><div class="stat-value" data-count="${po}">0</div><div class="stat-label">Purchase Orders</div></div>
+          <div class="stat-card stagger-2"><div class="stat-value" data-count="${pu}">0</div><div class="stat-label">Purchases</div></div>
+          <div class="stat-card stagger-3"><div class="stat-value" data-count="${sa}">0</div><div class="stat-label">POS Sales</div></div>
+          <div class="stat-card stagger-4"><div class="stat-value" data-count="${it}">0</div><div class="stat-label">Products</div></div>
+          <div class="stat-card stagger-5"><div class="stat-value" data-count="${pay}">0</div><div class="stat-label">Total Payments</div></div>
         </div>
         <div class="card"><h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Recent Activity</h3>${renderRecent()}</div>
       `;
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.stat-value[data-count]').forEach(el => {
+          Anim.counter(el, parseFloat(el.dataset.count) || 0);
+        });
+        Anim.stagger('.stat-card', 80);
+      });
     }
 
     function renderRecent() {
@@ -305,7 +508,7 @@
       ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 10);
       if (!all.length) return '<p style="color:#999;">No activity yet</p>';
       return `<table><tr><th>Type</th><th>Details</th><th>Date</th></tr>
-        ${all.map(x => `<tr><td>${x.t}</td><td>${x.partyName || x.poNo || x.billNo || '#' + x.id.slice(-4)}</td><td>${fmtDate(x.d)}</td></tr>`).join('')}
+        ${all.map((x, i) => `<tr style="animation-delay:${i*0.05}s"><td><span class="badge badge-${x.t === 'PO' ? 'fabric' : x.t === 'Sale' ? 'garment' : 'general'}">${x.t}</span></td><td>${x.partyName || x.poNo || x.billNo || '#' + x.id.slice(-4)}</td><td>${fmtDate(x.d)}</td></tr>`).join('')}
       </table>`;
     }
 
@@ -337,10 +540,11 @@
         <div class="card">
           <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
           ${data.length ? `<table id="po-table"><tr><th>PO No</th><th>Party</th><th>Fabric</th><th>Rate</th><th>Date</th><th class="no-print">Action</th></tr>
-            ${data.map(x => `<tr><td>${x.poNo}</td><td>${x.partyName}</td><td>${x.fabricName}</td><td>${fmtCur(x.rate)}</td><td>${fmtDate(x.date)}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('po','${x.id}')">Delete</button></td></tr>`).join('')}
+            ${data.map((x, i) => `<tr style="animation-delay:${i*0.05}s"><td>${x.poNo}</td><td>${x.partyName}</td><td>${x.fabricName}</td><td>${fmtCur(x.rate)}</td><td>${fmtDate(x.date)}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('po','${x.id}')">Delete</button></td></tr>`).join('')}
           </table>` : '<p style="color:#999;">No records</p>'}
         </div>
       `;
+      Anim.stagger('.form-group', 40);
     }
 
     // ==================== PURCHASE ====================
@@ -371,12 +575,535 @@
         <div class="card">
           <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
           ${data.length ? `<table id="pur-table"><tr><th>Bill No</th><th>Party</th><th>Product</th><th>Rate</th><th>Date</th><th class="no-print">Action</th></tr>
-            ${data.map(x => `<tr><td>${x.billNo}</td><td>${x.partyName}</td><td>${x.productName}</td><td>${fmtCur(x.rate)}</td><td>${fmtDate(x.date)}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('purchase','${x.id}')">Delete</button></td></tr>`).join('')}
+            ${data.map((x, i) => `<tr style="animation-delay:${i*0.05}s"><td>${x.billNo}</td><td>${x.partyName}</td><td>${x.productName}</td><td>${fmtCur(x.rate)}</td><td>${fmtDate(x.date)}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('purchase','${x.id}')">Delete</button></td></tr>`).join('')}
           </table>` : '<p style="color:#999;">No records</p>'}
         </div>
       `;
+      Anim.stagger('.form-group', 40);
     }
 
     // ==================== FABRIC ISSUE ====================
     function renderFabric() {
-      renderHeader('Fabric Issue', `<button class="btn btn-primary" onclick="exportCSV('Fabric_Issue',DB.get('fabric'),['fabricName','qty
+      renderHeader('Fabric Issue', `<button class="btn btn-primary" onclick="exportCSV('Fabric_Issue',DB.get('fabric'),['fabricName','qty','date','narration'])">Export CSV</button>`);
+      const items = DB.get('items').filter(i => i.category === 'fabric' || !i.category);
+      const data = DB.get('fabric');
+      $('content').innerHTML = `
+        <div class="card">
+          <form onsubmit="return saveForm('fabric', this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Fabric Name</label><select name="fabricName" required><option value="">Select fabric</option>${items.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Quantity</label><input name="qty" type="number" step="0.01" required></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+              <div class="form-group" style="grid-column:1/-1"><label>Narration</label><textarea name="narration" rows="2"></textarea></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn" onclick="this.form.reset()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
+          ${data.length ? `<table><tr><th>Fabric</th><th>Qty</th><th>Date</th><th>Narration</th><th class="no-print">Action</th></tr>
+            ${data.map((x, i) => `<tr style="animation-delay:${i*0.05}s"><td>${x.fabricName}</td><td>${x.qty}</td><td>${fmtDate(x.date)}</td><td>${x.narration || '-'}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('fabric','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No records</p>'}
+        </div>
+      `;
+      Anim.stagger('.form-group', 40);
+    }
+
+    // ==================== CUTTING DEPARTMENT ====================
+    function renderCutting() {
+      renderHeader('Cutting Department', `
+        <button class="btn" onclick="window.print()">Print</button>
+        <button class="btn btn-primary" onclick="exportPDF('Cutting','#cut-table')">Export PDF</button>
+      `);
+      const fabrics = DB.get('items').filter(i => i.category === 'fabric' || !i.category);
+      const data = DB.get('cutting');
+      $('content').innerHTML = `
+        <div class="card">
+          <form onsubmit="return saveCutting(this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Stock Fabric</label><select name="fabricId" required onchange="updateLot(this)"><option value="">Select fabric</option>${fabrics.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Lot No.</label><input name="lotNo" id="cut-lot" required readonly style="background:#f5f5f5"></div>
+              <div class="form-group"><label>Consume Qty</label><input name="consumeQty" type="number" step="0.01" required oninput="updateAvg()"></div>
+              <div class="form-group"><label>Cut Pcs</label><input name="cutPcs" type="number" required oninput="updateAvg()"></div>
+              <div class="form-group"><label>Avg Consumption</label><input name="avgConsume" id="cut-avg" readonly style="background:#f5f5f5"></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+              <div class="form-group" style="grid-column:1/-1"><label>Narration</label><textarea name="narration" rows="2"></textarea></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn" onclick="this.form.reset(); $('cut-lot').value=''; $('cut-avg').value='';">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
+          ${data.length ? `<table id="cut-table"><tr><th>Fabric</th><th>Lot No</th><th>Consume Qty</th><th>Cut Pcs</th><th>Avg</th><th>Date</th><th class="no-print">Action</th></tr>
+            ${data.map((x, i) => `<tr style="animation-delay:${i*0.05}s"><td>${x.fabricName}</td><td>${x.lotNo}</td><td>${x.consumeQty}</td><td>${x.cutPcs}</td><td>${x.avgConsume || '-'}</td><td>${fmtDate(x.date)}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('cutting','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No records</p>'}
+        </div>
+      `;
+      Anim.stagger('.form-group', 40);
+    }
+
+    function updateLot(select) {
+      const fabric = DB.get('items').find(i => i.id === select.value);
+      const lotInput = $('cut-lot');
+      if (fabric) {
+        const count = DB.get('cutting').filter(c => c.fabricId === fabric.id).length + 1;
+        lotInput.value = (fabric.name || 'LOT').substring(0, 3).toUpperCase() + '-' + String(count).padStart(3, '0');
+      }
+    }
+
+    function updateAvg() {
+      const qty = parseFloat(document.querySelector('input[name="consumeQty"]')?.value) || 0;
+      const pcs = parseFloat(document.querySelector('input[name="cutPcs"]')?.value) || 0;
+      const avgInput = $('cut-avg');
+      if (avgInput) avgInput.value = pcs > 0 ? (qty / pcs).toFixed(4) : '';
+    }
+
+    function saveCutting(form) {
+      const data = Object.fromEntries(new FormData(form).entries());
+      const fabric = DB.get('items').find(i => i.id === data.fabricId);
+      data.fabricName = fabric ? fabric.name : data.fabricId;
+      data.avgConsume = $('cut-avg').value;
+      DB.add('cutting', data);
+      Anim.show('Cutting record saved!', 'success');
+      form.reset(); $('cut-lot').value = ''; $('cut-avg').value = '';
+      renderContent();
+      return false;
+    }
+
+    // ==================== ISSUE TO VENDOR ====================
+    function renderIssueV() {
+      renderHeader('Issue to Vendor', `
+        <button class="btn" onclick="window.print()">Print</button>
+        <button class="btn btn-primary" onclick="exportPDF('Issue_to_Vendor','#iss-table')">Export PDF</button>
+      `);
+      const vendors = DB.get('parties').filter(p => p.type === 'vendor' || p.type === 'jobworker');
+      const items = DB.get('items');
+      const data = DB.get('issueV');
+      $('content').innerHTML = `
+        <div class="card">
+          <form onsubmit="return saveForm('issueV', this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Vendor Name</label><select name="partyName" required><option value="">Select vendor</option>${vendors.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Product</label><select name="productName" required><option value="">Select product</option>${items.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Quantity</label><input name="qty" type="number" step="0.01" required></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+              <div class="form-group" style="grid-column:1/-1"><label>Narration</label><textarea name="narration" rows="2"></textarea></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn" onclick="this.form.reset()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
+          ${data.length ? `<table id="iss-table"><tr><th>Vendor</th><th>Product</th><th>Qty</th><th>Date</th><th>Narration</th><th class="no-print">Action</th></tr>
+            ${data.map((x, i) => `<tr style="animation-delay:${i*0.05}s"><td>${x.partyName}</td><td>${x.productName}</td><td>${x.qty}</td><td>${fmtDate(x.date)}</td><td>${x.narration || '-'}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('issueV','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No records</p>'}
+        </div>
+      `;
+      Anim.stagger('.form-group', 40);
+    }
+
+    // ==================== FINISHING ====================
+    function renderFinish() {
+      renderHeader('Finishing', `
+        <button class="btn" onclick="window.print()">Print</button>
+        <button class="btn btn-primary" onclick="exportPDF('Finishing','#fin-table')">Export PDF</button>
+      `);
+      const items = DB.get('items');
+      const data = DB.get('finish');
+      $('content').innerHTML = `
+        <div class="card">
+          <form onsubmit="return saveForm('finish', this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Product Name</label><select name="productName" required><option value="">Select product</option>${items.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Finished Qty</label><input name="finishQty" type="number" step="0.01" required></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+              <div class="form-group" style="grid-column:1/-1"><label>Narration</label><textarea name="narration" rows="2"></textarea></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn" onclick="this.form.reset()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
+          ${data.length ? `<table id="fin-table"><tr><th>Product</th><th>Finished Qty</th><th>Date</th><th>Narration</th><th class="no-print">Action</th></tr>
+            ${data.map((x, i) => `<tr style="animation-delay:${i*0.05}s"><td>${x.productName}</td><td>${x.finishQty}</td><td>${fmtDate(x.date)}</td><td>${x.narration || '-'}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('finish','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No records</p>'}
+        </div>
+      `;
+      Anim.stagger('.form-group', 40);
+    }
+
+    // ==================== BARCODE ====================
+    function renderBarcode() {
+      renderHeader('Barcode Generator');
+      const items = DB.get('items');
+      $('content').innerHTML = `
+        <div class="card">
+          <div class="form-grid">
+            <div class="form-group"><label>Select Product</label><select id="barcode-product" onchange="generateBarcode()"><option value="">Select product</option>${items.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Quantity to Generate</label><input id="barcode-qty" type="number" value="1" min="1" max="50" onchange="generateBarcode()"></div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="generateBarcode()">Generate</button>
+            <button class="btn" onclick="printBarcode()">Print</button>
+          </div>
+        </div>
+        <div id="barcode-area"></div>
+      `;
+      Anim.stagger('.form-group', 40);
+    }
+
+    function generateBarcode() {
+      const product = $('barcode-product').value;
+      const qty = parseInt($('barcode-qty').value) || 1;
+      const area = $('barcode-area');
+      if (!product) { area.innerHTML = ''; return; }
+      let html = '<div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center;">';
+      for (let i = 0; i < qty; i++) {
+        const code = 'TXP-' + Date.now().toString(36).toUpperCase() + '-' + String(i+1).padStart(3, '0');
+        html += `<div class="barcode-preview" style="width:280px;"><div style="font-size:12px;color:#666;margin-bottom:8px;">${product}</div><svg id="bc-${i}"></svg><div style="font-size:11px;color:#999;margin-top:4px;">${code}</div></div>`;
+      }
+      html += '</div>';
+      area.innerHTML = html;
+      for (let i = 0; i < qty; i++) {
+        const code = 'TXP-' + Date.now().toString(36).toUpperCase() + '-' + String(i+1).padStart(3, '0');
+        try { JsBarcode('#bc-' + i, code, { format: 'CODE128', width: 2, height: 60, displayValue: true }); } catch(e) {}
+      }
+      Anim.stagger('.barcode-preview', 100);
+    }
+
+    function printBarcode() {
+      window.print();
+    }
+
+    // ==================== POS ====================
+    function renderPOS() {
+      renderHeader('Point of Sale', `<button class="btn btn-success" onclick="checkoutPOS()">Checkout</button>`);
+      const items = DB.get('items');
+      $('content').innerHTML = `
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Scan or Add Product</h3>
+          <div class="form-grid">
+            <div class="form-group" style="grid-column:1/-1">
+              <div id="scanner-wrapper" style="display:none;">
+                <div id="scanner" class="scanner-container"></div>
+                <button class="btn btn-danger" onclick="stopScanner()" style="margin-top:8px;">Stop Scanner</button>
+              </div>
+              <button class="btn" onclick="startScanner()" id="start-scan-btn">Start Barcode Scanner</button>
+            </div>
+            <div class="form-group"><label>Product</label><select id="pos-product"><option value="">Select product</option>${items.map(p => `<option value="${p.id}" data-rate="${p.rate || 0}">${p.name} - ${fmtCur(p.rate || 0)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Quantity</label><input id="pos-qty" type="number" value="1" min="1"></div>
+            <div class="form-group"><label>Rate (Rs.)</label><input id="pos-rate" type="number" step="0.01" readonly style="background:#f5f5f5"></div>
+          </div>
+          <div style="margin-top:16px;">
+            <button class="btn btn-primary" onclick="addToCart()">Add to Cart</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Cart (${cart.length} items)</h3>
+          <div id="cart-area">
+            ${cart.length ? renderCartItems() : '<p style="color:#999;">Cart is empty</p>'}
+          </div>
+          ${cart.length ? `<div class="pos-total">Total: ${fmtCur(cart.reduce((a, x) => a + (x.rate * x.qty), 0))}</div>` : ''}
+        </div>
+        <div class="card" id="checkout-form" style="display:none;">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Payment Details</h3>
+          <form onsubmit="return processCheckout(this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Customer Name</label><input name="customerName" required></div>
+              <div class="form-group"><label>Phone</label><input name="phone" type="tel"></div>
+              <div class="form-group"><label>Payment Mode</label><select name="paymentMode" required><option value="cash">Cash</option><option value="card">Card</option><option value="upi">UPI</option></select></div>
+              <div class="form-group"><label>Amount Paid</label><input name="paid" type="number" step="0.01" required id="pay-amount"></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-success">Complete Sale</button>
+              <button type="button" class="btn" onclick="$('checkout-form').style.display='none'">Cancel</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.getElementById('pos-product')?.addEventListener('change', function() {
+        const opt = this.options[this.selectedIndex];
+        document.getElementById('pos-rate').value = opt.dataset.rate || '';
+      });
+      Anim.stagger('.form-group', 40);
+    }
+
+    function renderCartItems() {
+      return cart.map((x, i) => `
+        <div class="cart-row" style="animation-delay:${i*0.05}s">
+          <div><strong>${x.name}</strong></div>
+          <div>${x.qty} x ${fmtCur(x.rate)}</div>
+          <div style="font-weight:600;">${fmtCur(x.qty * x.rate)}</div>
+          <button class="btn btn-danger" style="padding:6px 12px;font-size:12px;" onclick="removeFromCart(${i})">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    function addToCart() {
+      const productSelect = $('pos-product');
+      const qty = parseFloat($('pos-qty').value) || 1;
+      const rate = parseFloat($('pos-rate').value) || 0;
+      if (!productSelect.value || !rate) { Anim.show('Please select a product', 'error'); return; }
+      const opt = productSelect.options[productSelect.selectedIndex];
+      cart.push({ id: productSelect.value, name: opt.text.split(' - ')[0], qty, rate });
+      Anim.show('Added to cart!', 'success');
+      renderPOS();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      Anim.show('Removed from cart', 'info');
+      renderPOS();
+    }
+
+    function checkoutPOS() {
+      if (!cart.length) { Anim.show('Cart is empty!', 'error'); return; }
+      const total = cart.reduce((a, x) => a + (x.rate * x.qty), 0);
+      $('pay-amount').value = total.toFixed(2);
+      $('checkout-form').style.display = 'block';
+      $('checkout-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function processCheckout(form) {
+      const data = Object.fromEntries(new FormData(form).entries());
+      data.items = cart;
+      data.total = cart.reduce((a, x) => a + (x.rate * x.qty), 0);
+      data.date = new Date().toISOString().split('T')[0];
+      DB.add('sales', data);
+      DB.add('payments', { partyName: data.customerName, amount: data.paid, date: data.date, mode: data.paymentMode, ref: 'POS Sale' });
+      cart = [];
+      Anim.show('Sale completed successfully!', 'success');
+      $('checkout-form').style.display = 'none';
+      renderPOS();
+      return false;
+    }
+
+    function startScanner() {
+      $('scanner-wrapper').style.display = 'block';
+      $('start-scan-btn').style.display = 'none';
+      scanner = new Html5Qrcode('scanner');
+      scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 250 },
+        decodedText => {
+          Anim.show('Barcode scanned: ' + decodedText, 'success');
+          // Auto-add logic would go here based on barcode mapping
+        },
+        errorMessage => {}
+      ).catch(err => { Anim.show('Scanner error: ' + err, 'error'); });
+    }
+
+    function stopScanner() {
+      if (scanner) { scanner.stop().catch(() => {}); scanner = null; }
+      $('scanner-wrapper').style.display = 'none';
+      $('start-scan-btn').style.display = 'inline-flex';
+    }
+
+    // ==================== INVENTORY ====================
+    function renderInventory() {
+      renderHeader('Inventory', `
+        <input type="text" id="inv-search" placeholder="Search items..." style="width:220px;padding:8px 12px;" oninput="filterInventory()">
+        <button class="btn btn-primary" onclick="exportCSV('Inventory',DB.get('items'),['name','category','unit','rate','stock'])">Export CSV</button>
+      `);
+      const items = DB.get('items');
+      $('content').innerHTML = `
+        <div class="stats">
+          <div class="stat-card stagger-1"><div class="stat-value">${items.length}</div><div class="stat-label">Total Items</div></div>
+          <div class="stat-card stagger-2"><div class="stat-value">${items.filter(i => i.category === 'fabric').length}</div><div class="stat-label">Fabrics</div></div>
+          <div class="stat-card stagger-3"><div class="stat-value">${items.filter(i => i.category === 'garment').length}</div><div class="stat-label">Garments</div></div>
+        </div>
+        <div class="inventory-grid" id="inv-grid">
+          ${items.map((x, i) => `
+            <div class="inventory-item" style="animation-delay:${i*0.06}s" data-name="${x.name.toLowerCase()}">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                <div class="inventory-img" style="display:flex;align-items:center;justify-content:center;color:#999;font-size:24px;">${x.category === 'fabric' ? '\u25A0' : '\u25A1'}</div>
+                <div>
+                  <div style="font-weight:600;font-size:14px;">${x.name}</div>
+                  <div style="font-size:12px;color:#666;">${x.category || 'General'}</div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                <span class="badge badge-${x.category === 'fabric' ? 'fabric' : x.category === 'garment' ? 'garment' : 'general'}">${x.category || 'General'}</span>
+                <span style="font-weight:600;font-size:14px;">${fmtCur(x.rate || 0)}</span>
+              </div>
+              <div style="margin-top:8px;font-size:12px;color:#666;">Stock: ${x.stock || 0} ${x.unit || 'pcs'}</div>
+            </div>
+          `).join('')}
+        </div>
+        ${!items.length ? '<div class="card" style="text-align:center;color:#999;">No items in inventory. Add items in Master Data.</div>' : ''}
+      `;
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.stat-value').forEach(el => Anim.counter(el, parseFloat(el.textContent) || 0));
+        Anim.stagger('.inventory-item', 60);
+      });
+    }
+
+    function filterInventory() {
+      const term = $('inv-search').value.toLowerCase();
+      document.querySelectorAll('.inventory-item').forEach(el => {
+        el.style.display = el.dataset.name.includes(term) ? 'block' : 'none';
+      });
+    }
+
+    // ==================== STATEMENTS ====================
+    function renderStatements() {
+      renderHeader('Statements', `
+        <button class="btn" onclick="window.print()">Print</button>
+        <button class="btn btn-primary" onclick="exportPDF('Statements','#stmt-table')">Export PDF</button>
+      `);
+      const purchases = DB.get('purchase');
+      const sales = DB.get('sales');
+      const payments = DB.get('payments');
+      const totalPurchase = purchases.reduce((a, x) => a + (parseFloat(x.rate) || 0), 0);
+      const totalSales = sales.reduce((a, x) => a + (parseFloat(x.total) || 0), 0);
+      const totalPayments = payments.reduce((a, x) => a + (parseFloat(x.amount) || 0), 0);
+
+      $('content').innerHTML = `
+        <div class="stats">
+          <div class="stat-card stagger-1"><div class="stat-value" data-count="${totalPurchase}">0</div><div class="stat-label">Total Purchases</div></div>
+          <div class="stat-card stagger-2"><div class="stat-value" data-count="${totalSales}">0</div><div class="stat-label">Total Sales</div></div>
+          <div class="stat-card stagger-3"><div class="stat-value" data-count="${totalPayments}">0</div><div class="stat-label">Total Payments</div></div>
+          <div class="stat-card stagger-4"><div class="stat-value" data-count="${totalSales - totalPurchase}">0</div><div class="stat-label">Gross Profit</div></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Purchase Summary</h3>
+          ${purchases.length ? `<table id="stmt-table"><tr><th>Bill No</th><th>Party</th><th>Product</th><th>Rate</th><th>Date</th></tr>
+            ${purchases.map((x, i) => `<tr style="animation-delay:${i*0.04}s"><td>${x.billNo}</td><td>${x.partyName}</td><td>${x.productName}</td><td>${fmtCur(x.rate)}</td><td>${fmtDate(x.date)}</td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No purchase records</p>'}
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Sales Summary</h3>
+          ${sales.length ? `<table><tr><th>Customer</th><th>Items</th><th>Total</th><th>Date</th></tr>
+            ${sales.map((x, i) => `<tr style="animation-delay:${i*0.04}s"><td>${x.customerName}</td><td>${x.items ? x.items.length : 0} items</td><td>${fmtCur(x.total)}</td><td>${fmtDate(x.date)}</td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No sales records</p>'}
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Payment Summary</h3>
+          ${payments.length ? `<table><tr><th>Party</th><th>Amount</th><th>Mode</th><th>Date</th></tr>
+            ${payments.map((x, i) => `<tr style="animation-delay:${i*0.04}s"><td>${x.partyName}</td><td>${fmtCur(x.amount)}</td><td>${x.mode || 'Cash'}</td><td>${fmtDate(x.date)}</td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No payment records</p>'}
+        </div>
+      `;
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.stat-value[data-count]').forEach(el => Anim.counter(el, parseFloat(el.dataset.count) || 0));
+        Anim.stagger('.stat-card', 80);
+      });
+    }
+
+    // ==================== MASTER DATA ====================
+    function renderMaster() {
+      renderHeader('Master Data');
+      $('content').innerHTML = `
+        <div class="master-tabs">
+          <div class="master-tab ${masterTab === 'items' ? 'active' : ''}" onclick="masterTab='items';renderMaster()">Items / Products</div>
+          <div class="master-tab ${masterTab === 'parties' ? 'active' : ''}" onclick="masterTab='parties';renderMaster()">Parties</div>
+        </div>
+        ${masterTab === 'items' ? renderMasterItems() : renderMasterParties()}
+      `;
+    }
+
+    function renderMasterItems() {
+      const items = DB.get('items');
+      return `
+        <div class="card">
+          <form onsubmit="return saveMasterItem(this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Item Name</label><input name="name" required></div>
+              <div class="form-group"><label>Category</label><select name="category"><option value="general">General</option><option value="fabric">Fabric</option><option value="garment">Garment</option></select></div>
+              <div class="form-group"><label>Unit</label><input name="unit" placeholder="e.g. pcs, mtr, kg"></div>
+              <div class="form-group"><label>Rate (Rs.)</label><input name="rate" type="number" step="0.01"></div>
+              <div class="form-group"><label>Opening Stock</label><input name="stock" type="number" step="0.01" value="0"></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Add Item</button>
+              <button type="button" class="btn" onclick="this.form.reset()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Items (${items.length})</h3>
+          ${items.length ? `<table><tr><th>Name</th><th>Category</th><th>Unit</th><th>Rate</th><th>Stock</th><th class="no-print">Action</th></tr>
+            ${items.map((x, i) => `<tr style="animation-delay:${i*0.04}s"><td>${x.name}</td><td><span class="badge badge-${x.category === 'fabric' ? 'fabric' : x.category === 'garment' ? 'garment' : 'general'}">${x.category || 'General'}</span></td><td>${x.unit || '-'}</td><td>${fmtCur(x.rate)}</td><td>${x.stock || 0}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('items','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No items added</p>'}
+        </div>
+      `;
+    }
+
+    function renderMasterParties() {
+      const parties = DB.get('parties');
+      return `
+        <div class="card">
+          <form onsubmit="return saveMasterParty(this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Party Name</label><input name="name" required></div>
+              <div class="form-group"><label>Type</label><select name="type"><option value="supplier">Supplier</option><option value="vendor">Vendor / Jobworker</option><option value="customer">Customer</option></select></div>
+              <div class="form-group"><label>Phone</label><input name="phone" type="tel"></div>
+              <div class="form-group" style="grid-column:1/-1"><label>Address</label><textarea name="address" rows="2"></textarea></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Add Party</button>
+              <button type="button" class="btn" onclick="this.form.reset()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Parties (${parties.length})</h3>
+          ${parties.length ? `<table><tr><th>Name</th><th>Type</th><th>Phone</th><th>Address</th><th class="no-print">Action</th></tr>
+            ${parties.map((x, i) => `<tr style="animation-delay:${i*0.04}s"><td>${x.name}</td><td><span class="badge badge-${x.type === 'supplier' ? 'fabric' : x.type === 'customer' ? 'garment' : 'general'}">${x.type || 'Supplier'}</span></td><td>${x.phone || '-'}</td><td>${x.address || '-'}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('parties','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No parties added</p>'}
+        </div>
+      `;
+    }
+
+    function saveMasterItem(form) {
+      const data = Object.fromEntries(new FormData(form).entries());
+      DB.add('items', data);
+      Anim.show('Item added successfully!', 'success');
+      form.reset();
+      renderMaster();
+      return false;
+    }
+
+    function saveMasterParty(form) {
+      const data = Object.fromEntries(new FormData(form).entries());
+      DB.add('parties', data);
+      Anim.show('Party added successfully!', 'success');
+      form.reset();
+      renderMaster();
+      return false;
+    }
+
+    // ==================== HELPER FUNCTIONS ====================
+    function saveForm(key, form) {
+      const data = Object.fromEntries(new FormData(form).entries());
+      DB.add(key, data);
+      Anim.show('Record saved successfully!', 'success');
+      form.reset();
+      renderContent();
+      return false;
+    }
+
+    function deleteRecord(key, id) {
+      if (confirm('Are you sure you want to delete this record?')) {
+        DB.del(key, id);
+        Anim.show('Record deleted', 'info');
+        renderContent();
+      }
+    }
+
+    // ==================== INIT ====================
+    renderNav();
+    renderContent();
+  </script>
+</body>
+</html>
