@@ -1,897 +1,670 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Garment Factory Manager</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background: #f0f2f5; -webkit-tap-highlight-color: transparent; }
-        
-        .app-container { max-width: 420px; margin: 0 auto; background: #f8f9fa; min-height: 100vh; position: relative; overflow: hidden; }
-        
-        /* ===== SPLASH SCREEN ===== */
-        .splash-screen {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            animation: splashFadeOut 0.8s ease forwards;
-            animation-delay: 2.5s;
-        }
-        
-        .splash-content {
-            text-align: center;
-            animation: splashScaleIn 0.6s ease-out;
-        }
-        
-        .splash-icon {
-            font-size: 64px;
-            margin-bottom: 20px;
-            animation: splashBounce 1s ease infinite;
-            display: block;
-        }
-        
-        .splash-text {
-            color: white;
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-            animation: splashSlideUp 0.8s ease-out 0.3s both;
-        }
-        
-        .splash-subtext {
-            color: rgba(255,255,255,0.85);
-            font-size: 14px;
-            font-weight: 500;
-            animation: splashSlideUp 0.8s ease-out 0.5s both;
-        }
-        
-        .splash-loader {
-            width: 40px;
-            height: 40px;
-            border: 3px solid rgba(255,255,255,0.3);
-            border-top-color: white;
-            border-radius: 50%;
-            margin-top: 30px;
-            animation: splashSpin 1s linear infinite;
-        }
-        
-        @keyframes splashScaleIn {
-            from { transform: scale(0.5); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-        
-        @keyframes splashSlideUp {
-            from { transform: translateY(30px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-        
-        @keyframes splashBounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-        
-        @keyframes splashSpin {
-            to { transform: rotate(360deg); }
-        }
-        
-        @keyframes splashFadeOut {
-            from { opacity: 1; visibility: visible; }
-            to { opacity: 0; visibility: hidden; }
-        }
-        
-        /* ===== HEADER ===== */
-        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; text-align: center; color: white; position: sticky; top: 0; z-index: 100; }
-        .header h1 { font-size: 22px; margin-bottom: 4px; }
-        .header p { font-size: 12px; opacity: 0.9; }
-        
-        /* ===== SEARCH BAR ===== */
-        .search-bar-container {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 0 16px 16px 16px;
-            position: sticky;
-            top: 64px;
-            z-index: 99;
-        }
-        
-        .search-input {
-            width: 100%;
-            padding: 12px 16px 12px 40px;
-            border: none;
-            border-radius: 10px;
-            font-size: 14px;
-            background: rgba(255,255,255,0.95);
-            color: #2d3748;
-            outline: none;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
-        .search-input::placeholder { color: #a0aec0; }
-        
-        .search-icon {
-            position: absolute;
-            left: 28px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 16px;
-            color: #a0aec0;
-            pointer-events: none;
-        }
-        
-        .search-wrapper { position: relative; }
-        
-        /* ===== MENU ===== */
-        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
-        .menu-card { background: white; border-radius: 14px; padding: 18px 12px; text-align: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 2px solid transparent; transition: all 0.25s ease; }
-        .menu-card:active { transform: scale(0.97); }
-        .menu-icon { font-size: 30px; margin-bottom: 8px; display: block; }
-        .menu-title { font-size: 13px; font-weight: 700; color: #2d3748; }
-        .menu-subtitle { font-size: 10px; color: #a0aec0; margin-top: 4px; }
-        
-        /* ===== SCREENS ===== */
-        .screen { display: none; padding: 16px; animation: fadeIn 0.3s ease; }
-        .screen.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        
-        .screen-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .screen-header h2 { font-size: 18px; color: #2d3748; }
-        .btn-back { background: #667eea; color: white; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
-        
-        .form-group { margin-bottom: 12px; }
-        .form-label { display: block; font-size: 12px; font-weight: 600; color: #4a5568; margin-bottom: 5px; }
-        .form-input, .form-select, .form-textarea { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; background: white; }
-        .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
-        .form-textarea { height: 90px; resize: none; }
-        
-        .btn-primary { width: 100%; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 8px; }
-        .btn-primary:active { transform: scale(0.98); }
-        
-        .photo-upload { border: 2px dashed #cbd5e0; border-radius: 12px; padding: 35px; text-align: center; background: #fafafa; cursor: pointer; margin-bottom: 12px; }
-        .photo-upload-icon { font-size: 36px; margin-bottom: 8px; }
-        .photo-upload-text { color: #a0aec0; font-size: 13px; }
-        
-        .info-box { background: #e6fffa; padding: 12px; border-radius: 10px; margin-bottom: 14px; border-left: 4px solid #38b2ac; font-size: 13px; color: #234e52; font-weight: 600; }
-        
-        .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-        .checkbox-item { background: #f7fafc; padding: 12px; border-radius: 10px; text-align: center; cursor: pointer; font-size: 13px; }
-        .checkbox-item input { margin-right: 6px; }
-        
-        .barcode-preview { background: #fafafa; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; text-align: center; margin-bottom: 14px; }
-        .barcode-lines { font-family: monospace; font-size: 42px; letter-spacing: 3px; margin-bottom: 8px; color: #2d3748; }
-        .barcode-text { font-size: 12px; color: #718096; font-weight: 600; }
-        
-        .scanner-frame { background: #1a202c; border-radius: 14px; padding: 35px; text-align: center; margin-bottom: 16px; }
-        .scanner-box { border: 2px solid #48bb78; border-radius: 10px; padding: 25px; position: relative; }
-        .scanner-corner { position: absolute; width: 22px; height: 22px; border-color: #48bb78; border-style: solid; }
-        .scanner-corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; }
-        .scanner-corner.tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; }
-        .scanner-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; }
-        .scanner-corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; }
-        .scanner-icon { font-size: 48px; color: #48bb78; margin-bottom: 8px; }
-        .scanner-text { color: #48bb78; font-size: 13px; font-weight: 600; }
-        
-        .stock-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
-        .stock-tab { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; }
-        .stock-tab.in { background: #48bb78; color: white; }
-        .stock-tab.out { background: #f56565; color: white; }
-        
-        .stock-card { background: white; border-radius: 10px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); border: 1px solid #e2e8f0; }
-        .stock-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        .stock-lot { font-weight: 700; font-size: 14px; color: #2d3748; }
-        .stock-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
-        .badge-green { background: #c6f6d5; color: #22543d; }
-        .badge-orange { background: #feebc8; color: #744210; }
-        .badge-red { background: #fed7d7; color: #742a2a; }
-        .stock-info { font-size: 12px; color: #718096; }
-        
-        .btn-vendor { width: 100%; background: #4299e1; color: white; border: none; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 10px; }
-        
-        .hidden { display: none !important; }
-        
-        .no-results {
-            text-align: center;
-            padding: 40px 20px;
-            color: #a0aec0;
-            font-size: 14px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TexPro ERP - Garment Manufacturing</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/JsBarcode/3.11.5/JsBarcode.all.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f5f5f5; color: #111; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: #1a1a1a; color: #fff; padding: 20px 0; flex-shrink: 0; overflow-y: auto; }
+    .sidebar-title { padding: 0 20px 20px; font-size: 18px; font-weight: 600; border-bottom: 1px solid #333; margin-bottom: 10px; }
+    .nav-item { padding: 12px 20px; cursor: pointer; border-radius: 6px; margin: 2px 10px; font-size: 14px; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
+    .nav-item:hover { background: #333; }
+    .nav-item.active { background: #fff; color: #1a1a1a; font-weight: 500; }
+    .main { flex: 1; padding: 30px; overflow-y: auto; max-width: calc(100vw - 240px); }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .header h1 { font-size: 24px; font-weight: 600; }
+    .card { background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; color: #666; font-weight: 500; }
+    input, select, textarea { font: inherit; border: 1px solid #ddd; border-radius: 8px; padding: 10px 14px; background: #fff; width: 100%; color: inherit; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #111; outline-offset: 2px; }
+    .btn { padding: 10px 18px; border-radius: 8px; border: 1px solid #ddd; background: #fff; font-weight: 500; cursor: pointer; transition: 0.2s; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { background: #f5f5f5; }
+    .btn-primary { background: #111; color: #fff; border-color: #111; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-danger { color: #d32f2f; border-color: #d32f2f; }
+    .btn-success { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    th { font-weight: 600; color: #666; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { padding: 20px; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .stat-value { font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .stat-label { font-size: 13px; color: #666; margin-top: 4px; }
+    .inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .inventory-item { border: 1px solid #eee; border-radius: 10px; padding: 16px; background: #fff; }
+    .inventory-img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; background: #f5f5f5; border: 1px solid #eee; }
+    .barcode-preview { padding: 30px; background: #fff; border-radius: 10px; text-align: center; margin: 20px 0; border: 1px solid #eee; }
+    .cart-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+    .scanner-container { width: 100%; max-width: 500px; margin: 20px auto; }
+    .row-actions { opacity: 0; transition: opacity 0.2s; }
+    tr:hover .row-actions, tr:focus-within .row-actions { opacity: 1; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+    .badge-fabric { background: #e3f2fd; color: #1565c0; }
+    .badge-garment { background: #f3e5f5; color: #6a1b9a; }
+    .badge-general { background: #f5f5f5; color: #616161; }
+    @media (max-width: 768px) { .app { flex-direction: column; } .sidebar { width: 100%; display: flex; overflow-x: auto; padding: 10px; } .nav-item { white-space: nowrap; margin: 0 4px; } .main { max-width: 100%; padding: 16px; } }
+    @media print { .sidebar, .no-print { display: none !important; } .main { padding: 0; max-width: 100%; } .card { box-shadow: none; border: 1px solid #000; break-inside: avoid; margin-bottom: 12px; } body { background: #fff; } }
+  </style>
 </head>
 <body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-title">TexPro ERP</div>
+      <nav id="nav"></nav>
+    </aside>
+    <main class="main">
+      <div class="header" id="header"></div>
+      <div id="content"></div>
+    </main>
+  </div>
 
-<div class="app-container">
-    
-    <!-- SPLASH SCREEN -->
-    <div class="splash-screen" id="splash-screen">
-        <div class="splash-content">
-            <span class="splash-icon">🏭</span>
-            <div class="splash-text">nikhil software</div>
-            <div class="splash-subtext">mai swagat hai apka</div>
-            <div class="splash-loader"></div>
-        </div>
-    </div>
-    
-    <!-- HEADER -->
-    <div class="header">
-        <h1>🏭 Factory Manager</h1>
-        <p>Garment Production System</p>
-    </div>
-    
-    <!-- SEARCH BAR -->
-    <div class="search-bar-container" id="search-bar-container">
-        <div class="search-wrapper">
-            <span class="search-icon">🔍</span>
-            <input type="text" class="search-input" id="global-search" placeholder="Search Lot No, Party Name, Fabric Type..." oninput="globalSearch()">
-        </div>
-    </div>
-    
-    <!-- MENU -->
-    <div id="menu" class="menu-grid">
-        <div class="menu-card" onclick="openScreen('screen-po')" data-search="po purchase order vendor product">
-            <span class="menu-icon">📋</span>
-            <div class="menu-title">Purchase Order</div>
-            <div class="menu-subtitle">Photo & Narration</div>
-        </div>
-        
-        <div class="menu-card" onclick="openScreen('screen-fabric')" data-search="fabric purchase raw material cotton silk polyester supplier">
-            <span class="menu-icon">🧵</span>
-            <div class="menu-title">Purchase Fabric</div>
-            <div class="menu-subtitle">Raw Material</div>
-        </div>
-        
-        <div class="menu-card" onclick="openScreen('screen-fabric-issue')" data-search="fabric issue party">
-            <span class="menu-icon">📤</span>
-            <div class="menu-title">Fabric Issue</div>
-            <div class="menu-subtitle">Issue to Party</div>
-        </div>
-        
-        <div class="menu-card" onclick="openScreen('screen-cutting')" data-search="cutting lot number generate consume">
-            <span class="menu-icon">✂️</span>
-            <div class="menu-title">Cutting & Lot No.</div>
-            <div class="menu-subtitle">Generate / Consume</div>
-        </div>
-        
-        <div class="menu-card" onclick="openScreen('screen-lot-stitch')" data-search="lot issue stitching vendor">
-            <span class="menu-icon">🪡</span>
-            <div class="menu-title">Lot Issue - Stitch</div>
-            <div class="menu-subtitle">To Stitching</div>
-        </div>
-        
-        <div class="menu-card" onclick="openScreen('screen-lot-receive')" data-search="lot receive stitching vendor">
-            <span class="menu-icon">📥</span>
-            <div class="menu-title">Lot Receive</div>
-            <div class="menu-subtitle">From Stitching</div>
-        </div>
-        
-        <div class="menu-card" onclick="openScreen('screen-finishing')" data-search="finishing ironing packing tagging folding">
-            <span class="menu-icon">✨</span>
-            <div class="menu-title">Finishing</div>
-            <div class="menu-subtitle">Final Touch</div>
-        </div>
-        
-        <div class="menu-card" onclick="openScreen('screen-barcode')" data-search="barcode print label generate">
-            <span class="menu-icon">🏷️</span>
-            <div class="menu-title">Barcode Print</div>
-            <div class="menu-subtitle">Generate Labels</div>
-        </div>
-        
-        <div class="menu-card" onclick="openScreen('screen-scan')" data-search="scan barcode inventory camera">
-            <span class="menu-icon">📷</span>
-            <div class="menu-title">Scan Barcode</div>
-            <div class="menu-subtitle">Inventory Scan</div>
-        </div>
-        
-        <div class="menu-card" onclick="openScreen('screen-stock')" data-search="stock in out search vendor statement">
-            <span class="menu-icon">📦</span>
-            <div class="menu-title">Stock In/Out</div>
-            <div class="menu-subtitle">Search & Vendor</div>
-        </div>
-    </div>
-    
-    <!-- 1. PURCHASE ORDER -->
-    <div id="screen-po" class="screen">
-        <div class="screen-header">
-            <h2>📋 Purchase Order</h2>
-            <button class="btn-back" onclick="goBack()">← Back</button>
-        </div>
-        
-        <div class="photo-upload" onclick="document.getElementById('po-photo').click()">
-            <div class="photo-upload-icon">📷</div>
-            <div class="photo-upload-text">Tap to add Product Photo</div>
-            <input type="file" id="po-photo" accept="image/*" class="hidden" onchange="previewPhoto(this, 'po-preview')">
-            <img id="po-preview" class="hidden" style="max-width: 100%; margin-top: 10px; border-radius: 8px;">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">PO Number</label>
-            <input type="text" class="form-input" placeholder="e.g. PO-2026-001" id="po-number">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Vendor Name</label>
-            <input type="text" class="form-input" placeholder="Enter vendor name" id="po-vendor">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Product Name</label>
-            <input type="text" class="form-input" placeholder="Enter product name" id="po-product">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Narration / Description</label>
-            <textarea class="form-textarea" placeholder="Enter full description, specs, requirements..." id="po-narration"></textarea>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Quantity</label>
-            <input type="number" class="form-input" placeholder="Enter quantity" id="po-qty">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Order Date</label>
-            <input type="date" class="form-input" id="po-date">
-        </div>
-        
-        <button class="btn-primary" onclick="saveData('Purchase Order', ['po-number','po-vendor','po-product','po-narration','po-qty','po-date'])">💾 Save Purchase Order</button>
-    </div>
-    
-    <!-- 2. PURCHASE FABRIC -->
-    <div id="screen-fabric" class="screen">
-        <div class="screen-header">
-            <h2>🧵 Purchase Fabric</h2>
-            <button class="btn-back" onclick="goBack()">← Back</button>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Fabric Type</label>
-            <select class="form-select" id="fab-type">
-                <option value="">Select Fabric</option>
-                <option>Cotton</option>
-                <option>Silk</option>
-                <option>Polyester</option>
-                <option>Linen</option>
-                <option>Denim</option>
-                <option>Wool</option>
-                <option>Rayon</option>
-                <option>Other</option>
-            </select>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Supplier / Vendor Name</label>
-            <input type="text" class="form-input" placeholder="Enter supplier name" id="fab-supplier">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Quantity (Meters)</label>
-            <input type="number" class="form-input" placeholder="Enter meters" id="fab-qty">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Rate per Meter (₹)</label>
-            <input type="number" class="form-input" placeholder="Enter rate" id="fab-rate" oninput="calcFabricTotal()">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Total Amount (Auto)</label>
-            <input type="text" class="form-input" placeholder="₹0" id="fab-total" readonly style="background: #f7fafc; font-weight: 700;">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Purchase Date</label>
-            <input type="date" class="form-input" id="fab-date">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Challan / Bill No.</label>
-            <input type="text" class="form-input" placeholder="Enter bill number" id="fab-bill">
-        </div>
-        
-        <button class="btn-primary" onclick="saveData('Fabric Purchase', ['fab-type','fab-supplier','fab-qty','fab-rate','fab-total','fab-date','fab-bill'])">💾 Save Fabric Purchase</button>
-    </div>
-    
-    <!-- 3. FABRIC ISSUE -->
-    <div id="screen-fabric-issue" class="screen">
-        <div class="screen-header">
-            <h2>📤 Fabric Issue</h2>
-            <button class="btn-back" onclick="goBack()">← Back</button>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Party Name</label>
-            <input type="text" class="form-input" placeholder="Enter party name" id="issue-party">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Fabric Name</label>
-            <input type="text" class="form-input" placeholder="Enter fabric name" id="issue-fabric-name">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Fabric Type</label>
-            <input type="text" class="form-input" placeholder="e.g. Cotton, Denim" id="issue-fab-type">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Quantity Issued (Meters)</label>
-            <input type="number" class="form-input" placeholder="Enter quantity" id="issue-qty">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Issued By</label>
-            <input type="text" class="form-input" placeholder="Enter your name" id="issue-by">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Issue Date</label>
-            <input type="date" class="form-input" id="issue-date">
-        </div>
-        
-        <button class="btn-primary" onclick="saveData('Fabric Issue', ['issue-party','issue-fabric-name','issue-fab-type','issue-qty','issue-by','issue-date'])">📤 Issue Fabric</button>
-    </div>
-    
-    <!-- 4. CUTTING & LOT NO -->
-    <div id="screen-cutting" class="screen">
-        <div class="screen-header">
-            <h2>✂️ Cutting & Lot No.</h2>
-            <button class="btn-back" onclick="goBack()">← Back</button>
-        </div>
-        
-        <div class="info-box">🔖 Auto-Generated Lot: <span id="auto-lot">LOT-2026-0844</span></div>
-        
-        <div class="form-group">
-            <label class="form-label">Number of Pieces</label>
-            <input type="number" class="form-input" placeholder="Enter pieces count" id="cut-pieces">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Fabric Consumed (Meters)</label>
-            <input type="number" class="form-input" placeholder="Enter fabric used" id="cut-fabric">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Cutting Date</label>
-            <input type="date" class="form-input" id="cut-date">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Cutting Master</label>
-            <input type="text" class="form-input" placeholder="Enter name" id="cut-master">
-        </div>
-        
-        <button class="btn-primary" onclick="saveData('Cutting', ['auto-lot','cut-pieces','cut-fabric','cut-date','cut-master'])">✂️ Generate Lot & Save</button>
-    </div>
-    
-    <!-- 5. LOT ISSUE - STITCHING -->
-    <div id="screen-lot-stitch" class="screen">
-        <div class="screen-header">
-            <h2>🪡 Lot Issue - Stitching</h2>
-            <button class="btn-back" onclick="goBack()">← Back</button>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Lot Number</label>
-            <input type="text" class="form-input" placeholder="Scan or enter lot no." id="st-lot">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Stitching Vendor / In-house</label>
-            <select class="form-select" id="st-vendor">
-                <option value="">Select</option>
-                <option>In-house Stitching</option>
-                <option>External Vendor A</option>
-                <option>External Vendor B</option>
-                <option>External Vendor C</option>
-            </select>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Quantity to Stitch</label>
-            <input type="number" class="form-input" placeholder="Enter quantity" id="st-qty">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Style / Design</label>
-            <input type="text" class="form-input" placeholder="Enter style" id="st-style">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Issue Date</label>
-            <input type="date" class="form-input" id="st-date">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Expected Receive Date</label>
-            <input type="date" class="form-input" id="st-exp-date">
-        </div>
-        
-        <button class="btn-primary" onclick="saveData('Lot Issue Stitching', ['st-lot','st-vendor','st-qty','st-style','st-date','st-exp-date'])">🪡 Issue to Stitching</button>
-    </div>
-    
-    <!-- 6. LOT RECEIVE -->
-    <div id="screen-lot-receive" class="screen">
-        <div class="screen-header">
-            <h2>📥 Lot Receive</h2>
-            <button class="btn-back" onclick="goBack()">← Back</button>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Lot Number</label>
-            <input type="text" class="form-input" placeholder="Scan or enter lot no." id="rcv-lot">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Received From</label>
-            <input type="text" class="form-input" placeholder="Vendor / Department name" id="rcv-from">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Quantity Received</label>
-            <input type="number" class="form-input" placeholder="Enter received qty" id="rcv-qty">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Reject / Damage Qty</label>
-            <input type="number" class="form-input" placeholder="Enter rejected qty" id="rcv-reject" value="0">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Receive Date</label>
-            <input type="date" class="form-input" id="rcv-date">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Remarks</label>
-            <input type="text" class="form-input" placeholder="Any notes..." id="rcv-remarks">
-        </div>
-        
-        <button class="btn-primary" onclick="saveData('Lot Receive', ['rcv-lot','rcv-from','rcv-qty','rcv-reject','rcv-date','rcv-remarks'])">📥 Receive Lot</button>
-    </div>
-    
-    <!-- 7. FINISHING -->
-    <div id="screen-finishing" class="screen">
-        <div class="screen-header">
-            <h2>✨ Finishing</h2>
-            <button class="btn-back" onclick="goBack()">← Back</button>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Lot Number</label>
-            <input type="text" class="form-input" placeholder="Enter lot no." id="fin-lot">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Total Pieces</label>
-            <input type="number" class="form-input" placeholder="Enter total pieces" id="fin-pieces">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Finishing Processes</label>
-            <div class="checkbox-group">
-                <label class="checkbox-item"><input type="checkbox" id="fin-iron"> Ironing</label>
-                <label class="checkbox-item"><input type="checkbox" id="fin-pack"> Packing</label>
-                <label class="checkbox-item"><input type="checkbox" id="fin-tag"> Tagging</label>
-                <label class="checkbox-item"><input type="checkbox" id="fin-fold"> Folding</label>
-                <label class="checkbox-item"><input type="checkbox" id="fin-wash"> Washing</label>
-                <label class="checkbox-item"><input type="checkbox" id="fin-press"> Pressing</label>
-            </div>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Finished By</label>
-            <input type="text" class="form-input" placeholder="Enter name" id="fin-by">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Completion Date</label>
-            <input type="date" class="form-input" id="fin-date">
-        </div>
-        
-        <button class="btn-primary" onclick="saveFinishing()">✨ Complete Finishing</button>
-    </div>
-    
-    <!-- 8. BARCODE PRINT -->
-    <div id="screen-barcode" class="screen">
-        <div class="screen-header">
-            <h2>🏷️ Barcode Print</h2>
-            <button class="btn-back" onclick="goBack()">← Back</button>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Lot / Style Number</label>
-            <input type="text" class="form-input" placeholder="Enter lot or style no." id="bar-lot" oninput="updateBarcodePreview()">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Size</label>
-            <select class="form-select" id="bar-size" onchange="updateBarcodePreview()">
-                <option value="">Select</option>
-                <option>XS</option>
-                <option>S</option>
-                <option>M</option>
-                <option>L</option>
-                <option>XL</option>
-                <option>XXL</option>
-            </select>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Color</label>
-            <input type="text" class="form-input" placeholder="Enter color" id="bar-color" oninput="updateBarcodePreview()">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Number of Labels</label>
-            <input type="number" class="form-input" placeholder="How many labels?" id="bar-count" value="1">
-        </div>
-        
-        <div class="barcode-preview">
-            <div class="barcode-lines" id="barcode-lines">||||||||||||||||||</div>
-            <div class="barcode-text" id="barcode-text">LOT-2026-0844 | M | Black</div>
-        </div>
-        
-        <button class="btn-primary" onclick="alert('🖨️ Barcodes sent to printer!')">🖨️ Print Barcodes</button>
-    </div>
-    
-    <!-- 9. SCAN BARCODE -->
-    <div id="screen-scan" class="screen">
-        <div class="screen-header">
-            <h2>📷 Scan Barcode</h2>
-            <button class="btn-back" onclick="goBack()">← Back</button>
-        </div>
-        
-        <div class="scanner-frame">
-            <div class="scanner-box">
-                <div class="scanner-corner tl"></div>
-                <div class="scanner-corner tr"></div>
-                <div class="scanner-corner bl"></div>
-                <div class="scanner-corner br"></div>
-                <div class="scanner-icon">📷</div>
-                <div class="scanner-text">Align barcode within frame</div>
-            </div>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Or type barcode manually</label>
-            <input type="text" class="form-input" placeholder="Enter barcode..." id="scan-input">
-        </div>
-        
-        <button class="btn-primary" onclick="scanBarcode()">🔍 Search Inventory</button>
-        
-        <div id="scan-result" style="margin-top: 14px;"></div>
-    </div>
-    
-    <!-- 10. STOCK IN/OUT -->
-    <div id="screen-stock" class="screen">
-        <div class="screen-header">
-            <h2>📦 Stock In/Out</h2>
-            <button class="btn-back" onclick="goBack()">← Back</button>
-        </div>
-        
-        <div class="stock-tabs">
-            <button class="stock-tab in" onclick="setStockMode('in')">📥 Stock In</button>
-            <button class="stock-tab out" onclick="setStockMode('out')">📤 Stock Out</button>
-        </div>
-        
-        <div class="form-group">
-            <input type="text" class="form-input" placeholder="🔍 Search by Lot, Style, or Vendor..." id="stock-search" oninput="filterStock()">
-        </div>
-        
-        <div id="stock-list">
-            <div class="stock-card" data-lot="LOT-2026-0844" data-style="SH-101" data-vendor="ABC Textiles">
-                <div class="stock-card-header">
-                    <span class="stock-lot">LOT-2026-0844</span>
-                    <span class="stock-badge badge-green">In Stock: 500</span>
-                </div>
-                <div class="stock-info">Vendor: ABC Textiles | Style: SH-101 | Color: Navy | Size: L</div>
-            </div>
-            
-            <div class="stock-card" data-lot="LOT-2026-0845" data-style="SH-102" data-vendor="XYZ Fabrics">
-                <div class="stock-card-header">
-                    <span class="stock-lot">LOT-2026-0845</span>
-                    <span class="stock-badge badge-orange">Low: 50</span>
-                </div>
-                <div class="stock-info">Vendor: XYZ Fabrics | Style: SH-102 | Color: Black | Size: M</div>
-            </div>
-            
-            <div class="stock-card" data-lot="LOT-2026-0846" data-style="SH-103" data-vendor="PQR Mills">
-                <div class="stock-card-header">
-                    <span class="stock-lot">LOT-2026-0846</span>
-                    <span class="stock-badge badge-red">Out of Stock</span>
-                </div>
-                <div class="stock-info">Vendor: PQR Mills | Style: SH-103 | Color: White | Size: XL</div>
-            </div>
-            
-            <div class="stock-card" data-lot="LOT-2026-0847" data-style="SH-104" data-vendor="ABC Textiles">
-                <div class="stock-card-header">
-                    <span class="stock-lot">LOT-2026-0847</span>
-                    <span class="stock-badge badge-green">In Stock: 320</span>
-                </div>
-                <div class="stock-info">Vendor: ABC Textiles | Style: SH-104 | Color: Red | Size: S</div>
-            </div>
-        </div>
-        
-        <button class="btn-vendor" onclick="showVendorStatement()">📊 View Vendor Statement</button>
-        
-        <div id="vendor-statement" style="display: none; margin-top: 16px; background: white; border-radius: 10px; padding: 16px; border: 1px solid #e2e8f0;">
-            <h3 style="font-size: 16px; margin-bottom: 12px; color: #2d3748;">📋 Vendor Statement</h3>
-            <div style="font-size: 13px; line-height: 2; color: #4a5568;">
-                <div><strong>ABC Textiles</strong></div>
-                <div>Total Purchases: ₹1,25,000</div>
-                <div>Total Issued: 820 meters</div>
-                <div>Balance: ₹45,000</div>
-                <div>Last Transaction: 05-Aug-2026</div>
-                <hr style="margin: 10px 0; border: none; border-top: 1px solid #e2e8f0;">
-                <div><strong>XYZ Fabrics</strong></div>
-                <div>Total Purchases: ₹78,500</div>
-                <div>Total Issued: 450 meters</div>
-                <div>Balance: ₹12,000</div>
-                <div>Last Transaction: 03-Aug-2026</div>
-            </div>
-        </div>
-    </div>
+  <script>
+    // ==================== DATA LAYER ====================
+    const DB = {
+      keys: {
+        items: 'texpro_items', parties: 'texpro_parties', po: 'texpro_po',
+        purchase: 'texpro_purchase', fabric: 'texpro_fabric', cutting: 'texpro_cutting',
+        issueV: 'texpro_issuev', finish: 'texpro_finish', sales: 'texpro_sales',
+        payments: 'texpro_payments'
+      },
+      get(k) { return JSON.parse(localStorage.getItem(this.keys[k]) || '[]'); },
+      set(k, v) { localStorage.setItem(this.keys[k], JSON.stringify(v)); },
+      add(k, o) {
+        o.id = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        o.createdAt = new Date().toISOString();
+        const d = this.get(k); d.push(o); this.set(k, d); return o;
+      },
+      del(k, id) { this.set(k, this.get(k).filter(x => x.id !== id)); },
+      update(k, o) { this.set(k, this.get(k).map(x => x.id === o.id ? o : x)); }
+    };
 
-</div>
+    // ==================== STATE ====================
+    let activeTab = 'dashboard';
+    let cart = [];
+    let scanner = null;
 
-<script>
-    // ===== SPLASH SCREEN =====
-    window.addEventListener('load', function() {
-        setTimeout(function() {
-            var splash = document.getElementById('splash-screen');
-            if (splash) {
-                splash.style.display = 'none';
-            }
-        }, 3300);
-    });
-    
-    // ===== NAVIGATION =====
-    function openScreen(screenId) {
-        document.getElementById('menu').style.display = 'none';
-        document.getElementById('search-bar-container').style.display = 'none';
-        document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
-        document.getElementById(screenId).classList.add('active');
-        window.scrollTo(0, 0);
+    const $ = id => document.getElementById(id);
+    const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN') : '';
+    const fmtCur = n => 'Rs.' + (parseFloat(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // ==================== NAVIGATION ====================
+    const TABS = [
+      { id: 'dashboard', label: 'Dashboard' },
+      { id: 'po', label: 'Purchase Order' },
+      { id: 'purchase', label: 'Purchase' },
+      { id: 'fabric', label: 'Fabric Issue' },
+      { id: 'cutting', label: 'Cutting Dept' },
+      { id: 'issueV', label: 'Issue to Vendor' },
+      { id: 'finish', label: 'Finishing' },
+      { id: 'barcode', label: 'Barcode' },
+      { id: 'pos', label: 'POS' },
+      { id: 'inventory', label: 'Inventory' },
+      { id: 'statements', label: 'Statements' },
+      { id: 'master', label: 'Master Data' }
+    ];
+
+    function renderNav() {
+      $('nav').innerHTML = TABS.map(t =>
+        `<div class="nav-item ${activeTab === t.id ? 'active' : ''}" onclick="setTab('${t.id}')">${t.label}</div>`
+      ).join('');
     }
-    
-    function goBack() {
-        document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
-        document.getElementById('menu').style.display = 'grid';
-        document.getElementById('search-bar-container').style.display = 'block';
-        window.scrollTo(0, 0);
+
+    function setTab(t) {
+      activeTab = t;
+      if (scanner) { scanner.stop().catch(() => {}); scanner = null; }
+      renderNav(); renderContent();
     }
-    
-    // ===== GLOBAL SEARCH =====
-    function globalSearch() {
-        var query = document.getElementById('global-search').value.toLowerCase().trim();
-        var cards = document.querySelectorAll('.menu-card');
-        var hasResults = false;
-        
-        cards.forEach(function(card) {
-            var searchData = card.getAttribute('data-search') || '';
-            var title = card.querySelector('.menu-title').textContent.toLowerCase();
-            var subtitle = card.querySelector('.menu-subtitle').textContent.toLowerCase();
-            
-            if (query === '' || searchData.includes(query) || title.includes(query) || subtitle.includes(query)) {
-                card.style.display = 'block';
-                hasResults = true;
-            } else {
-                card.style.display = 'none';
-            }
-        });
-        
-        var existingNoResults = document.getElementById('no-search-results');
-        if (existingNoResults) existingNoResults.remove();
-        
-        if (!hasResults && query !== '') {
-            var noResults = document.createElement('div');
-            noResults.id = 'no-search-results';
-            noResults.className = 'no-results';
-            noResults.innerHTML = '🔍 No results found for "' + query + '"';
-            document.getElementById('menu').appendChild(noResults);
-        }
+
+    function renderHeader(title, actions = '') {
+      $('header').innerHTML = `<h1>${title}</h1><div class="no-print" style="display:flex;gap:8px;">${actions}</div>`;
     }
-    
-    // ===== PHOTO PREVIEW =====
-    function previewPhoto(input, previewId) {
-        if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                var img = document.getElementById(previewId);
-                img.src = e.target.result;
-                img.classList.remove('hidden');
-                input.parentElement.querySelector('.photo-upload-icon').style.display = 'none';
-                input.parentElement.querySelector('.photo-upload-text').style.display = 'none';
-            };
-            reader.readAsDataURL(input.files[0]);
-        }
+
+    function renderContent() {
+      const renderers = {
+        dashboard: renderDashboard, po: renderPO, purchase: renderPurchase,
+        fabric: renderFabric, cutting: renderCutting, issueV: renderIssueV,
+        finish: renderFinish, barcode: renderBarcode, pos: renderPOS,
+        inventory: renderInventory, statements: renderStatements, master: renderMaster
+      };
+      (renderers[activeTab] || renderDashboard)();
     }
-    
-    // ===== FABRIC TOTAL CALCULATOR =====
-    function calcFabricTotal() {
-        var qty = parseFloat(document.getElementById('fab-qty').value) || 0;
-        var rate = parseFloat(document.getElementById('fab-rate').value) || 0;
-        document.getElementById('fab-total').value = qty && rate ? '₹' + (qty * rate).toLocaleString('en-IN') : '₹0';
-    }
-    
-    // ===== SAVE DATA =====
-    function saveData(screenName, fieldIds) {
-        var data = {};
-        fieldIds.forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) data[id] = el.value;
-        });
-        console.log('Saved:', screenName, data);
-        alert('✅ ' + screenName + ' saved successfully!\n\nData: ' + JSON.stringify(data, null, 2));
-    }
-    
-    // ===== FINISHING SAVE =====
-    function saveFinishing() {
-        var processes = [];
-        ['fin-iron','fin-pack','fin-tag','fin-fold','fin-wash','fin-press'].forEach(function(id) {
-            if (document.getElementById(id).checked) processes.push(id.replace('fin-',''));
-        });
-        var data = {
-            lot: document.getElementById('fin-lot').value,
-            pieces: document.getElementById('fin-pieces').value,
-            processes: processes,
-            by: document.getElementById('fin-by').value,
-            date: document.getElementById('fin-date').value
+
+    // ==================== PDF EXPORT ====================
+    function exportPDF(title, tableSelector) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(18); doc.text(title, 14, 20);
+      doc.setFontSize(10); doc.text('Generated: ' + new Date().toLocaleString(), 14, 28);
+      const table = document.querySelector(tableSelector);
+      if (table) {
+        let y = 40;
+        const headers = Array.from(table.querySelectorAll('th')).map(th => th.innerText);
+        const rows = Array.from(table.querySelectorAll('tr')).slice(1).map(tr =>
+          Array.from(tr.querySelectorAll('td')).map(td => td.innerText)
+        );
+        doc.autoTable = doc.autoTable || function(opts) {
+          let startY = opts.startY || 40;
+          const head = opts.head[0], body = opts.body;
+          doc.setFontSize(10); doc.setFillColor(240, 240, 240);
+          doc.rect(14, startY - 6, 182, 8, 'F');
+          let x = 14; head.forEach((h, i) => { doc.text(h, x, startY); x += 182 / head.length; });
+          startY += 8;
+          doc.setFontSize(9);
+          body.forEach(row => {
+            let x = 14; row.forEach(cell => { doc.text(String(cell).substring(0, 20), x, startY); x += 182 / row.length; });
+            startY += 6;
+          });
         };
-        alert('✅ Finishing saved!\nProcesses: ' + processes.join(', '));
+        doc.autoTable({ head: [headers], body: rows, startY: 40, theme: 'grid' });
+      }
+      doc.save(`${title.replace(/\s+/g, '_')}_${Date.now()}.pdf`);
     }
-    
-    // ===== BARCODE PREVIEW =====
-    function updateBarcodePreview() {
-        var lot = document.getElementById('bar-lot').value || 'LOT-2026-0844';
-        var size = document.getElementById('bar-size').value || 'M';
-        var color = document.getElementById('bar-color').value || 'Black';
-        document.getElementById('barcode-text').textContent = lot + ' | ' + size + ' | ' + color;
-    }
-    
-    // ===== SCAN BARCODE =====
-    function scanBarcode() {
-        var code = document.getElementById('scan-input').value || 'LOT-2026-0844';
-        var resultDiv = document.getElementById('scan-result');
-        resultDiv.innerHTML = '<div style="background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 10px; padding: 16px;"><div style="font-weight: 700; color: #22543d; margin-bottom: 6px;">✅ Found: ' + code + '</div><div style="font-size: 13px; color: #2f855a; line-height: 1.6;">Style: SH-101<br>Color: Navy Blue<br>Size: L<br>Stock: 500 pcs<br>Location: Rack A-12<br>Vendor: ABC Textiles</div></div>';
-    }
-    
-    // ===== STOCK MODE =====
-    var stockMode = 'in';
-    function setStockMode(mode) {
-        stockMode = mode;
-        alert('Mode set to: Stock ' + (mode === 'in' ? 'In (Receiving)' : 'Out (Dispatching)'));
-    }
-    
-    // ===== FILTER STOCK =====
-    function filterStock() {
-        var search = document.getElementById('stock-search').value.toLowerCase();
-        document.querySelectorAll('.stock-card').forEach(function(card) {
-            var lot = card.getAttribute('data-lot').toLowerCase();
-            var style = card.getAttribute('data-style').toLowerCase();
-            var vendor = card.getAttribute('data-vendor').toLowerCase();
-            card.style.display = (lot.includes(search) || style.includes(search) || vendor.includes(search)) ? 'block' : 'none';
-        });
-    }
-    
-    // ===== VENDOR STATEMENT =====
-    function showVendorStatement() {
-        var el = document.getElementById('vendor-statement');
-        el.style.display = el.style.display === 'none' ? 'block' : 'none';
-    }
-    
-    // ===== SET DEFAULT DATES =====
-    document.querySelectorAll('input[type="date"]').forEach(function(input) {
-        input.valueAsDate = new Date();
-    });
-    
-    // ===== GENERATE RANDOM LOT =====
-    document.getElementById('auto-lot').textContent = 'LOT-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random() * 9000) + 1000);
-</script>
 
+    function exportCSV(title, data, fields) {
+      const csv = [fields.join(',')].concat(data.map(row =>
+        fields.map(f => `"${(row[f] || '').toString().replace(/"/g, '""')}"`).join(',')
+      )).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `${title}.csv`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== DASHBOARD ====================
+    function renderDashboard() {
+      renderHeader('Dashboard');
+      const po = DB.get('po').length, pu = DB.get('purchase').length,
+            sa = DB.get('sales').length, it = DB.get('items').length,
+            pay = DB.get('payments').reduce((a, x) => a + (parseFloat(x.amount) || 0), 0);
+      $('content').innerHTML = `
+        <div class="stats">
+          <div class="stat-card"><div class="stat-value">${po}</div><div class="stat-label">Purchase Orders</div></div>
+          <div class="stat-card"><div class="stat-value">${pu}</div><div class="stat-label">Purchases</div></div>
+          <div class="stat-card"><div class="stat-value">${sa}</div><div class="stat-label">POS Sales</div></div>
+          <div class="stat-card"><div class="stat-value">${it}</div><div class="stat-label">Products</div></div>
+          <div class="stat-card"><div class="stat-value">${fmtCur(pay)}</div><div class="stat-label">Total Payments</div></div>
+        </div>
+        <div class="card"><h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Recent Activity</h3>${renderRecent()}</div>
+      `;
+    }
+
+    function renderRecent() {
+      const all = [
+        ...DB.get('po').map(x => ({ ...x, t: 'PO', d: x.date })),
+        ...DB.get('purchase').map(x => ({ ...x, t: 'Purchase', d: x.date })),
+        ...DB.get('sales').map(x => ({ ...x, t: 'Sale', d: x.date }))
+      ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 10);
+      if (!all.length) return '<p style="color:#999;">No activity yet</p>';
+      return `<table><tr><th>Type</th><th>Details</th><th>Date</th></tr>
+        ${all.map(x => `<tr><td>${x.t}</td><td>${x.partyName || x.poNo || x.billNo || '#' + x.id.slice(-4)}</td><td>${fmtDate(x.d)}</td></tr>`).join('')}
+      </table>`;
+    }
+
+    // ==================== PURCHASE ORDER ====================
+    function renderPO() {
+      renderHeader('Purchase Order', `
+        <button class="btn" onclick="window.print()">Print</button>
+        <button class="btn btn-primary" onclick="exportPDF('Purchase_Orders','#po-table')">Export PDF</button>
+      `);
+      const parties = DB.get('parties').filter(p => p.type === 'supplier' || !p.type);
+      const data = DB.get('po');
+      $('content').innerHTML = `
+        <div class="card">
+          <form onsubmit="return saveForm('po', this)">
+            <div class="form-grid">
+              <div class="form-group"><label>PO No.</label><input name="poNo" required></div>
+              <div class="form-group"><label>Party Name</label><select name="partyName" required><option value="">Select party</option>${parties.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Fabric Name</label><input name="fabricName" required></div>
+              <div class="form-group"><label>Rate (Rs.)</label><input name="rate" type="number" step="0.01" required></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+              <div class="form-group" style="grid-column:1/-1"><label>Narration</label><textarea name="narration" rows="2"></textarea></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn" onclick="this.form.reset()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
+          ${data.length ? `<table id="po-table"><tr><th>PO No</th><th>Party</th><th>Fabric</th><th>Rate</th><th>Date</th><th class="no-print">Action</th></tr>
+            ${data.map(x => `<tr><td>${x.poNo}</td><td>${x.partyName}</td><td>${x.fabricName}</td><td>${fmtCur(x.rate)}</td><td>${fmtDate(x.date)}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('po','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No records</p>'}
+        </div>
+      `;
+    }
+
+    // ==================== PURCHASE ====================
+    function renderPurchase() {
+      renderHeader('Purchase', `
+        <button class="btn" onclick="window.print()">Print</button>
+        <button class="btn btn-primary" onclick="exportPDF('Purchase','#pur-table')">Export PDF</button>
+      `);
+      const parties = DB.get('parties').filter(p => p.type === 'supplier' || !p.type);
+      const items = DB.get('items');
+      const data = DB.get('purchase');
+      $('content').innerHTML = `
+        <div class="card">
+          <form onsubmit="return saveForm('purchase', this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Party Name</label><select name="partyName" required><option value="">Select party</option>${parties.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Bill No.</label><input name="billNo" required></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+              <div class="form-group"><label>Product Name</label><select name="productName" required><option value="">Select product</option>${items.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Rate (Rs.)</label><input name="rate" type="number" step="0.01" required></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn" onclick="this.form.reset()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
+          ${data.length ? `<table id="pur-table"><tr><th>Bill No</th><th>Party</th><th>Product</th><th>Rate</th><th>Date</th><th class="no-print">Action</th></tr>
+            ${data.map(x => `<tr><td>${x.billNo}</td><td>${x.partyName}</td><td>${x.productName}</td><td>${fmtCur(x.rate)}</td><td>${fmtDate(x.date)}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('purchase','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No records</p>'}
+        </div>
+      `;
+    }
+
+    // ==================== FABRIC ISSUE ====================
+    function renderFabric() {
+      renderHeader('Fabric Issue', `<button class="btn btn-primary" onclick="exportCSV('Fabric_Issue',DB.get('fabric'),['fabricName','qty','date','narration'])">Export CSV</button>`);
+      const items = DB.get('items').filter(i => i.category === 'fabric' || !i.category);
+      const data = DB.get('fabric');
+      $('content').innerHTML = `
+        <div class="card">
+          <form onsubmit="return saveForm('fabric', this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Fabric Name</label><select name="fabricName" required><option value="">Select fabric</option>${items.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Quantity</label><input name="qty" type="number" step="0.01" required></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+              <div class="form-group" style="grid-column:1/-1"><label>Narration</label><textarea name="narration" rows="2"></textarea></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn" onclick="this.form.reset()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
+          ${data.length ? `<table><tr><th>Fabric</th><th>Qty</th><th>Date</th><th>Narration</th><th class="no-print">Action</th></tr>
+            ${data.map(x => `<tr><td>${x.fabricName}</td><td>${x.qty}</td><td>${fmtDate(x.date)}</td><td>${x.narration || '-'}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('fabric','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No records</p>'}
+        </div>
+      `;
+    }
+
+    // ==================== CUTTING DEPARTMENT ====================
+    function renderCutting() {
+      renderHeader('Cutting Department', `
+        <button class="btn" onclick="window.print()">Print</button>
+        <button class="btn btn-primary" onclick="exportPDF('Cutting','#cut-table')">Export PDF</button>
+      `);
+      const fabrics = DB.get('items').filter(i => i.category === 'fabric' || !i.category);
+      const data = DB.get('cutting');
+      $('content').innerHTML = `
+        <div class="card">
+          <form onsubmit="return saveCutting(this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Stock Fabric</label><select name="fabricId" required onchange="updateLot(this)"><option value="">Select fabric</option>${fabrics.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Lot No.</label><input name="lotNo" id="cut-lot" required readonly style="background:#f5f5f5"></div>
+              <div class="form-group"><label>Consume Qty</label><input name="consumeQty" type="number" step="0.01" required oninput="updateAvg()"></div>
+              <div class="form-group"><label>Cut Pcs</label><input name="cutPcs" type="number" required oninput="updateAvg()"></div>
+              <div class="form-group"><label>Average</label><input name="avg" id="cut-avg" readonly style="background:#f5f5f5"></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+              <div class="form-group" style="grid-column:1/-1"><label>Narration</label><textarea name="narration" rows="2"></textarea></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn" onclick="generateLot();this.form.reset()">New Lot</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
+          ${data.length ? `<table id="cut-table"><tr><th>Lot No</th><th>Fabric</th><th>Consume</th><th>Cut Pcs</th><th>Avg</th><th>Date</th><th class="no-print">Action</th></tr>
+            ${data.map(x => `<tr><td>${x.lotNo}</td><td>${x.fabricName}</td><td>${x.consumeQty}</td><td>${x.cutPcs}</td><td>${x.avg}</td><td>${fmtDate(x.date)}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('cutting','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No records</p>'}
+        </div>
+      `;
+      setTimeout(generateLot, 50);
+    }
+
+    function generateLot() {
+      const el = $('cut-lot');
+      if (el) el.value = 'LOT-' + Math.floor(Math.random() * 90000 + 10000);
+    }
+
+    function updateLot(sel) {
+      const fab = DB.get('items').find(i => i.id === sel.value);
+      const el = $('cut-lot');
+      if (fab && el) el.value = 'LOT-' + fab.name.substring(0, 3).toUpperCase() + '-' + Math.floor(Math.random() * 9000 + 1000);
+    }
+
+    function updateAvg() {
+      const qEl = document.querySelector('[name="consumeQty"]');
+      const pEl = document.querySelector('[name="cutPcs"]');
+      const q = qEl ? parseFloat(qEl.value) || 0 : 0;
+      const p = pEl ? parseFloat(pEl.value) || 0 : 0;
+      const el = $('cut-avg');
+      if (el) el.value = p ? (q / p).toFixed(2) : '0.00';
+    }
+
+    function saveCutting(form) {
+      const o = Object.fromEntries(new FormData(form).entries());
+      const fab = DB.get('items').find(i => i.id === o.fabricId);
+      o.fabricName = fab ? fab.name : '';
+      DB.add('cutting', o);
+      form.reset(); generateLot(); renderCutting();
+      return false;
+    }
+
+    // ==================== ISSUE TO VENDOR ====================
+    function renderIssueV() {
+      renderHeader('Issue to Vendor', `
+        <button class="btn" onclick="window.print()">Print</button>
+        <button class="btn btn-primary" onclick="exportPDF('Issue_Vendor','#iv-table')">Export PDF</button>
+      `);
+      const lots = DB.get('cutting');
+      const vendors = DB.get('parties').filter(p => p.type === 'vendor' || p.type === 'supplier' || !p.type);
+      const data = DB.get('issueV');
+      $('content').innerHTML = `
+        <div class="card">
+          <form onsubmit="return saveForm('issueV', this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Lot No.</label><select name="lotNo" required><option value="">Select lot</option>${lots.map(p => `<option value="${p.lotNo}">${p.lotNo} (${p.fabricName})</option>`).join('')}</select></div>
+              <div class="form-group"><label>Quantity</label><input name="qty" type="number" step="0.01" required></div>
+              <div class="form-group"><label>Vendor Name</label><select name="vendorName" required><option value="">Select vendor</option>${vendors.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn" onclick="this.form.reset()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
+          ${data.length ? `<table id="iv-table"><tr><th>Lot No</th><th>Qty</th><th>Vendor</th><th>Date</th><th class="no-print">Action</th></tr>
+            ${data.map(x => `<tr><td>${x.lotNo}</td><td>${x.qty}</td><td>${x.vendorName}</td><td>${fmtDate(x.date)}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('issueV','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No records</p>'}
+        </div>
+      `;
+    }
+
+    // ==================== FINISHING ====================
+    function renderFinish() {
+      renderHeader('Finishing');
+      const lots = DB.get('issueV');
+      const data = DB.get('finish');
+      $('content').innerHTML = `
+        <div class="card">
+          <form onsubmit="return saveForm('finish', this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Lot No (from Vendor)</label><select name="lotNo" required><option value="">Select lot</option>${lots.map(p => `<option value="${p.lotNo}">${p.lotNo} - ${p.vendorName}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Quantity Received</label><input name="qty" type="number" step="0.01" required></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn" onclick="this.form.reset()">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Records (${data.length})</h3>
+          ${data.length ? `<table><tr><th>Lot No</th><th>Qty</th><th>Date</th><th class="no-print">Action</th></tr>
+            ${data.map(x => `<tr><td>${x.lotNo}</td><td>${x.qty}</td><td>${fmtDate(x.date)}</td><td class="no-print"><button class="btn btn-danger row-actions" onclick="deleteRecord('finish','${x.id}')">Delete</button></td></tr>`).join('')}
+          </table>` : '<p style="color:#999;">No records</p>'}
+        </div>
+      `;
+    }
+
+    // ==================== BARCODE ====================
+    function renderBarcode() {
+      renderHeader('Barcode Designer');
+      const items = DB.get('items');
+      $('content').innerHTML = `
+        <div class="card">
+          <div class="form-grid">
+            <div class="form-group"><label>Select Item</label><select id="bc-item" onchange="generateBarcode()"><option value="">Select</option>${items.map(p => `<option value="${p.barcode || p.id}">${p.name}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Or Enter Text</label><input id="bc-text" oninput="generateBarcode()"></div>
+            <div class="form-group"><label>Format</label><select id="bc-format" onchange="generateBarcode()"><option value="CODE128">Code 128</option><option value="EAN13">EAN-13</option><option value="UPC">UPC</option></select></div>
+            <div class="form-group"><label>Width</label><input id="bc-w" type="number" value="2" min="1" max="4" onchange="generateBarcode()"></div>
+            <div class="form-group"><label>Height</label><input id="bc-h" type="number" value="80" min="40" max="150" onchange="generateBarcode()"></div>
+            <div class="form-group"><label>Font Size</label><input id="bc-fs" type="number" value="14" min="8" max="24" onchange="generateBarcode()"></div>
+          </div>
+          <div class="barcode-preview"><svg id="bc-svg"></svg></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="window.print()">Print Barcode</button>
+            <button class="btn" onclick="generateBarcode()">Regenerate</button>
+          </div>
+        </div>
+      `;
+      setTimeout(generateBarcode, 100);
+    }
+
+    function generateBarcode() {
+      const text = $('bc-text').value || $('bc-item').value || 'BARCODE';
+      const format = $('bc-format').value;
+      const width = parseInt($('bc-w').value) || 2;
+      const height = parseInt($('bc-h').value) || 80;
+      const fontSize = parseInt($('bc-fs').value) || 14;
+      try {
+        JsBarcode('#bc-svg', text, { format, width, height, fontSize, displayValue: true, margin: 10 });
+      } catch (e) {
+        $('bc-svg').innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="#999">Invalid barcode format for this text</text>';
+      }
+    }
+
+    // ==================== POS ====================
+    function renderPOS() {
+      renderHeader('POS System', `<button class="btn btn-success" onclick="startScanner()">Start Scanner</button>`);
+      const items = DB.get('items');
+      $('content').innerHTML = `
+        <div class="card">
+          <div id="scanner-area" class="scanner-container" style="display:none;"></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Scan/Select Item</label><select id="pos-item"><option value="">Select item</option>${items.map(p => `<option value="${p.id}" data-price="${p.price || 0}" data-name="${p.name}" data-barcode="${p.barcode || ''}">${p.name} - ${fmtCur(p.price || 0)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Quantity</label><input id="pos-qty" type="number" value="1" min="1"></div>
+            <div class="form-group" style="display:flex;align-items:end;"><button class="btn btn-primary" style="width:100%" onclick="addToCart()">Add to Cart</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Cart Items</h3>
+          <div id="pos-cart">${cart.length ? renderCartHTML() : '<p style="color:#999;">Cart is empty</p>'}</div>
+        </div>
+      `;
+    }
+
+    function startScanner() {
+      const area = document.getElementById('scanner-area');
+      area.style.display = 'block';
+      if (scanner) { scanner.stop().catch(() => {}); }
+      scanner = new Html5Qrcode('scanner-area');
+      scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 250 },
+        (decodedText) => {
+          const items = DB.get('items');
+          const item = items.find(i => i.barcode === decodedText);
+          if (item) {
+            cart.push({ id: item.id, name: item.name, price: parseFloat(item.price) || 0, qty: 1 });
+            renderPOS(); alert('Scanned: ' + item.name);
+          } else {
+            alert('Barcode not found: ' + decodedText);
+          }
+        },
+        () => {}
+      ).catch(err => alert('Camera error: ' + err));
+    }
+
+    function renderCartHTML() {
+      if (!cart.length) return '<p style="color:#999;">Cart is empty</p>';
+      let total = 0;
+      const rows = cart.map((x, i) => {
+        const sub = (parseFloat(x.price) || 0) * (parseFloat(x.qty) || 0);
+        total += sub;
+        return `<div class="cart-row"><div><strong>${x.name}</strong><div style="font-size:13px;color:#666;">${fmtCur(x.price)} x ${x.qty}</div></div><div style="text-align:right">${fmtCur(sub)}</div><div class="no-print"><button class="btn btn-danger" onclick="removeFromCart(${i})">Remove</button></div></div>`;
+      }).join('');
+      return rows + `<div style="border-top:2px solid #eee;margin-top:12px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:18px;font-weight:600">Total: ${fmtCur(total)}</span><button class="btn btn-primary" onclick="checkout()">Checkout & Print</button></div>`;
+    }
+
+    function addToCart() {
+      const s = $('pos-item');
+      if (!s.value) return alert('Select item');
+      const opt = s.options[s.selectedIndex];
+      const item = { id: s.value, name: opt.dataset.name, price: parseFloat(opt.dataset.price) || 0, qty: parseFloat($('pos-qty').value) || 1 };
+      cart.push(item); renderPOS();
+    }
+
+    function removeFromCart(i) { cart.splice(i, 1); renderPOS(); }
+
+    function checkout() {
+      if (!cart.length) return;
+      const total = cart.reduce((a, x) => a + (x.price * x.qty), 0);
+      const sale = { items: [...cart], total, date: new Date().toISOString().split('T')[0], createdAt: new Date().toISOString() };
+      DB.add('sales', sale);
+      cart = [];
+      alert('Sale completed! Total: ' + fmtCur(total));
+      window.print(); renderPOS();
+    }
+
+    // ==================== INVENTORY ====================
+    function renderInventory() {
+      renderHeader('Inventory', `<button class="btn btn-primary" onclick="exportCSV('Inventory',DB.get('items'),['name','category','stock','price','barcode'])">Export CSV</button>`);
+      const data = DB.get('items');
+      $('content').innerHTML = `
+        <div class="inventory-grid">
+          ${data.length ? data.map(x => {
+            const badgeClass = x.category === 'fabric' ? 'badge-fabric' : x.category === 'garment' ? 'badge-garment' : 'badge-general';
+            return `<div class="inventory-item"><div style="display:flex;gap:12px;align-items:start;">
+              <img src="${x.photo || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22><rect width=%2280%22 height=%2280%22 fill=%22%23f5f5f5%22/><text x=%2240%22 y=%2245%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2212%22>No Image</text></svg>'}" class="inventory-img">
+              <div style="flex:1;min-width:0;"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${x.name}</div><span class="badge ${badgeClass}">${x.category || 'General'}</span><div style="font-size:13px;color:#666;margin-top:4px;">Stock: ${x.stock || 0}</div><div style="font-size:13px;color:#666;">${fmtCur(x.price || 0)}</div></div>
+            </div><div style="margin-top:8px;font-size:12px;color:#999;font-family:monospace;">${x.barcode || 'No barcode'}</div></div>`;
+          }).join('') : '<p style="color:#999;grid-column:1/-1;">No items. Create items in Master Data.</p>'}
+        </div>
+      `;
+    }
+
+    // ==================== STATEMENTS ====================
+    function renderStatements() {
+      renderHeader('Statements', `<button class="btn" onclick="window.print()">Print</button>`);
+      const parties = DB.get('parties');
+      $('content').innerHTML = `
+        <div class="card"><div class="form-grid"><div class="form-group"><label>Filter by Party</label><select id="stmt-party" onchange="renderStmtTable()"><option value="">All Parties</option>${parties.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div></div></div>
+        <div class="card"><h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Ledger</h3><div id="stmt-table">${renderStmtTable()}</div></div>
+      `;
+    }
+
+    function renderStmtTable() {
+      const p = $('stmt-party') ? $('stmt-party').value : '';
+      const pur = DB.get('purchase').filter(x => !p || x.partyName === p);
+      const pay = DB.get('payments').filter(x => !p || x.partyName === p);
+      const all = [
+        ...pur.map(x => ({ ...x, t: 'Purchase', amt: parseFloat(x.rate) || 0 })),
+        ...pay.map(x => ({ ...x, t: 'Payment', amt: -(parseFloat(x.amount) || 0) }))
+      ].sort((a, b) => new Date(a.date) - new Date(b.date));
+      if (!all.length) return '<p style="color:#999;">No records</p>';
+      let bal = 0;
+      return `<table><tr><th>Date</th><th>Type</th><th>Details</th><th>Debit</th><th>Credit</th><th>Balance</th></tr>
+        ${all.map(x => { bal += x.amt; return `<tr><td>${fmtDate(x.date)}</td><td>${x.t}</td><td>${x.billNo || x.narration || ''}</td><td style="color:#d32f2f">${x.amt > 0 ? fmtCur(x.amt) : ''}</td><td style="color:#2e7d32">${x.amt < 0 ? fmtCur(-x.amt) : ''}</td><td style="font-weight:600">${fmtCur(bal)}</td></tr>`; }).join('')}
+      </table>`;
+    }
+
+    // ==================== MASTER DATA ====================
+    function renderMaster() {
+      renderHeader('Master Data');
+      $('content').innerHTML = `
+        <div class="card"><h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Create New Item</h3>
+          <form onsubmit="return saveItem(this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Item Name</label><input name="name" required></div>
+              <div class="form-group"><label>Category</label><select name="category"><option value="general">General</option><option value="fabric">Fabric</option><option value="garment">Garment</option></select></div>
+              <div class="form-group"><label>Price (Rs.)</label><input name="price" type="number" step="0.01"></div>
+              <div class="form-group"><label>Stock Qty</label><input name="stock" type="number" step="0.01"></div>
+              <div class="form-group"><label>Barcode</label><input name="barcode" placeholder="Auto-generated if empty"></div>
+              <div class="form-group"><label>Product Photo</label><input type="file" accept="image/*" onchange="handlePhoto(this)" style="padding:6px;"></div>
+            </div>
+            <input type="hidden" name="photo" id="item-photo">
+            <div style="margin-top:16px;"><button type="submit" class="btn btn-primary">Save Item</button></div>
+          </form>
+        </div>
+        <div class="card"><h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Create Party</h3>
+          <form onsubmit="return saveParty(this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Party Name</label><input name="name" required></div>
+              <div class="form-group"><label>Type</label><select name="type"><option value="supplier">Supplier</option><option value="vendor">Vendor</option><option value="customer">Customer</option></select></div>
+              <div class="form-group"><label>Phone</label><input name="phone"></div>
+              <div class="form-group"><label>Address</label><textarea name="address" rows="2"></textarea></div>
+            </div>
+            <div style="margin-top:16px;"><button type="submit" class="btn btn-primary">Save Party</button></div>
+          </form>
+        </div>
+        <div class="card"><h3 style="margin:0 0 16px;font-size:16px;font-weight:600;">Add Payment</h3>
+          <form onsubmit="return savePayment(this)">
+            <div class="form-grid">
+              <div class="form-group"><label>Party Name</label><select name="partyName" required><option value="">Select</option>${DB.get('parties').map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Amount (Rs.)</label><input name="amount" type="number" step="0.01" required></div>
+              <div class="form-group"><label>Type</label><select name="type"><option value="paid">Paid</option><option value="received">Received</option></select></div>
+              <div class="form-group"><label>Date</label><input name="date" type="date" required></div>
+              <div class="form-group" style="grid-column:1/-1"><label>Narration</label><textarea name="narration" rows="2"></textarea></div>
+            </div>
+            <div style="margin-top:16px;"><button type="submit" class="btn btn-primary">Save Payment</button></div>
+          </form>
+        </div>
+      `;
+    }
+
+    function handlePhoto(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { $('item-photo').value = e.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function saveItem(form) {
+      const o = Object.fromEntries(new FormData(form).entries());
+      if (!o.barcode) o.barcode = 'BAR' + Date.now();
+      DB.add('items', o); form.reset(); alert('Item saved!'); renderMaster();
+      return false;
+    }
+
+    function saveParty(form) {
+      const o = Object.fromEntries(new FormData(form).entries());
+      DB.add('parties', o); form.reset(); alert('Party saved!'); renderMaster();
+      return false;
+    }
+
+    function savePayment(form) {
+      const o = Object.fromEntries(new FormData(form).entries());
+      DB.add('payments', o); form.reset(); alert('Payment saved!'); renderMaster();
+      return false;
+    }
+
+    // ==================== GLOBAL HANDLERS ====================
+    function saveForm(key, form) {
+      const o = Object.fromEntries(new FormData(form).entries());
+      DB.add(key, o); form.reset(); renderContent();
+      return false;
+    }
+
+    function deleteRecord(key, id) {
+      if (confirm('Delete this record?')) { DB.del(key, id); renderContent(); }
+    }
+
+    // ==================== INIT ====================
+    renderNav(); renderContent();
+  </script>
 </body>
 </html>
