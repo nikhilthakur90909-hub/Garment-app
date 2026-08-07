@@ -10,7 +10,96 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f5f5f5; color: #111; }
-    .app { display: flex; min-height: 100vh; }
+
+    /* ===== WELCOME ANIMATION ===== */
+    #welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #0f0f0f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: welcomeFadeOut 0.8s ease-in-out 2.8s forwards;
+    }
+    .welcome-content {
+      text-align: center;
+      animation: welcomePop 1s ease-out forwards;
+    }
+    .welcome-text {
+      font-size: clamp(32px, 6vw, 64px);
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #54a0ff);
+      background-size: 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientMove 3s ease infinite, welcomeSlideUp 0.8s ease-out forwards;
+    }
+    .welcome-emoji {
+      font-size: clamp(48px, 8vw, 80px);
+      display: block;
+      margin-top: 16px;
+      animation: emojiWave 1.5s ease-in-out infinite, welcomeScaleIn 0.6s ease-out 0.3s both;
+    }
+    .welcome-sub {
+      margin-top: 20px;
+      font-size: 16px;
+      color: #888;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      animation: welcomeFadeIn 1s ease-out 0.6s both;
+    }
+    .welcome-spinner {
+      margin-top: 32px;
+      width: 40px;
+      height: 40px;
+      border: 3px solid #333;
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite, welcomeFadeIn 1s ease-out 0.8s both;
+    }
+
+    @keyframes welcomePop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes welcomeSlideUp {
+      0% { transform: translateY(30px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes welcomeScaleIn {
+      0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes welcomeFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes welcomeFadeOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.05); visibility: hidden; }
+    }
+    @keyframes gradientMove {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes emojiWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(15deg); }
+      75% { transform: rotate(-15deg); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== APP STYLES ===== */
+    .app { display: flex; min-height: 100vh; opacity: 0; animation: appReveal 0.6s ease-out 2.6s forwards; }
+    @keyframes appReveal { to { opacity: 1; } }
+
     .sidebar { width: 240px; background: #1a1a1a; color: #fff; padding: 20px 0; flex-shrink: 0; overflow-y: auto; }
     .sidebar-title { padding: 0 20px 20px; font-size: 18px; font-weight: 600; border-bottom: 1px solid #333; margin-bottom: 10px; }
     .nav-item { padding: 12px 20px; cursor: pointer; border-radius: 6px; margin: 2px 10px; font-size: 14px; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
@@ -51,10 +140,20 @@
     .badge-garment { background: #f3e5f5; color: #6a1b9a; }
     .badge-general { background: #f5f5f5; color: #616161; }
     @media (max-width: 768px) { .app { flex-direction: column; } .sidebar { width: 100%; display: flex; overflow-x: auto; padding: 10px; } .nav-item { white-space: nowrap; margin: 0 4px; } .main { max-width: 100%; padding: 16px; } }
-    @media print { .sidebar, .no-print { display: none !important; } .main { padding: 0; max-width: 100%; } .card { box-shadow: none; border: 1px solid #000; break-inside: avoid; margin-bottom: 12px; } body { background: #fff; } }
+    @media print { .sidebar, .no-print, #welcome-overlay { display: none !important; } .main { padding: 0; max-width: 100%; } .card { box-shadow: none; border: 1px solid #000; break-inside: avoid; margin-bottom: 12px; } body { background: #fff; } }
   </style>
 </head>
 <body>
+  <!-- WELCOME ANIMATION OVERLAY -->
+  <div id="welcome-overlay">
+    <div class="welcome-content">
+      <div class="welcome-text">Welcome Nikhil</div>
+      <span class="welcome-emoji">🤗</span>
+      <div class="welcome-sub">TexPro ERP</div>
+      <div class="welcome-spinner"></div>
+    </div>
+  </div>
+
   <div class="app">
     <aside class="sidebar">
       <div class="sidebar-title">TexPro ERP</div>
