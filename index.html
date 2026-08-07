@@ -281,9 +281,26 @@
       .card { box-shadow: none; border: 1px solid #000; break-inside: avoid; margin-bottom: 12px; animation: none !important; } 
       body { background: #fff; } 
     }
+  
+    /* ===== ENHANCED TABLE FEATURES (ADDED) ===== */
+    .table-toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; animation: fadeInDown 0.4s ease; }
+    .table-search { padding: 8px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; width: 220px; transition: all 0.25s; }
+    .table-search:focus { outline: 2px solid #111; border-color: #111; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .table-filter { padding: 8px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; background: #fff; cursor: pointer; transition: all 0.25s; }
+    .table-filter:focus { outline: 2px solid #111; }
+    .sort-btn { cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 4px; }
+    .sort-btn::after { content: '\u21C5'; font-size: 10px; opacity: 0.4; transition: opacity 0.2s; }
+    .sort-btn:hover::after { opacity: 1; }
+    .sort-btn.asc::after { content: '\u2191'; opacity: 1; color: #111; }
+    .sort-btn.desc::after { content: '\u2193'; opacity: 1; color: #111; }
+    .dup-btn { color: #1565c0; border-color: #1565c0; }
+    .dup-btn:hover { background: #e3f2fd; }
+    .highlight { background: #fffde7 !important; animation: highlightPulse 1s ease; }
+    @keyframes highlightPulse { 0% { background: #fff59d; } 100% { background: #fffde7; } }
+    .no-match { opacity: 0.25; pointer-events: none; }
+
   </style>
   <base target="_blank">
-<base target="_blank">
 </head>
 <body>
   <div class="app">
@@ -1104,6 +1121,130 @@
     // ==================== INIT ====================
     renderNav();
     renderContent();
-  </script>
+  
+
+    // ==================== TABLE ENHANCER (ADDED - No existing code modified) ====================
+    const TableEnhancer = {
+      observer: null,
+      init() {
+        this.observer = new MutationObserver(() => this.enhance());
+        this.observer.observe($('content'), { childList: true, subtree: true });
+        setTimeout(() => this.enhance(), 100);
+      },
+      enhance() {
+        this.addSearchToTables();
+        this.addSortToTables();
+        this.addDuplicateButtons();
+      },
+      addSearchToTables() {
+        document.querySelectorAll('.card').forEach(card => {
+          const table = card.querySelector('table:not([data-search-added])');
+          if (!table || table.closest('#barcode-area')) return;
+          table.setAttribute('data-search-added', 'true');
+          const headers = Array.from(table.querySelectorAll('th')).map(th => th.innerText.trim());
+          if (!headers.length) return;
+          const toolbar = document.createElement('div');
+          toolbar.className = 'table-toolbar no-print';
+          toolbar.innerHTML = `<input type="text" class="table-search" placeholder="Search ${headers.slice(0, 3).join(', ')}..." oninput="TableEnhancer.filterTable(this)"><select class="table-filter" onchange="TableEnhancer.filterTable(this.previousElementSibling)"><option value="">All Columns</option>${headers.map((h, i) => `<option value="${i}">${h}</option>`).join('')}</select>`;
+          card.insertBefore(toolbar, table);
+        });
+      },
+      filterTable(input) {
+        const toolbar = input.closest('.table-toolbar');
+        const table = toolbar.nextElementSibling;
+        const term = input.value.toLowerCase().trim();
+        const colIdx = toolbar.querySelector('.table-filter')?.value;
+        table.querySelectorAll('tr').forEach((tr, i) => {
+          if (i === 0) return;
+          const cells = Array.from(tr.querySelectorAll('td'));
+          const match = colIdx === '' || colIdx === undefined
+            ? cells.some(td => td.innerText.toLowerCase().includes(term))
+            : (cells[colIdx] && cells[colIdx].innerText.toLowerCase().includes(term));
+          tr.style.display = match ? '' : 'none';
+          tr.classList.toggle('no-match', !match && term !== '');
+        });
+      },
+      addSortToTables() {
+        document.querySelectorAll('table:not([data-sort-added])').forEach(table => {
+          if (table.closest('#barcode-area')) return;
+          table.setAttribute('data-sort-added', 'true');
+          const headers = table.querySelectorAll('th');
+          headers.forEach((th, idx) => {
+            if (th.classList.contains('no-print') && !th.innerText.trim()) return;
+            th.classList.add('sort-btn');
+            th.style.cursor = 'pointer';
+            th.onclick = () => this.sortTable(table, idx, th);
+          });
+        });
+      },
+      sortTable(table, colIdx, th) {
+        const rows = Array.from(table.querySelectorAll('tr')).slice(1);
+        const isAsc = !th.classList.contains('asc');
+        table.querySelectorAll('th').forEach(h => h.classList.remove('asc', 'desc'));
+        th.classList.add(isAsc ? 'asc' : 'desc');
+        rows.sort((a, b) => {
+          const av = a.cells[colIdx]?.innerText.trim() || '';
+          const bv = b.cells[colIdx]?.innerText.trim() || '';
+          const an = parseFloat(av.replace(/[^0-9.-]/g, ''));
+          const bn = parseFloat(bv.replace(/[^0-9.-]/g, ''));
+          if (!isNaN(an) && !isNaN(bn) && av !== '' && bv !== '') {
+            return isAsc ? an - bn : bn - an;
+          }
+          return isAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+        });
+        rows.forEach(row => table.appendChild(row));
+      },
+      addDuplicateButtons() {
+        document.querySelectorAll('table:not([data-dup-added])').forEach(table => {
+          if (table.closest('#barcode-area')) return;
+          table.setAttribute('data-dup-added', 'true');
+          const rows = table.querySelectorAll('tr');
+          rows.forEach((tr, i) => {
+            if (i === 0) return;
+            const actionCell = tr.querySelector('td.no-print');
+            if (!actionCell) return;
+            const dupBtn = document.createElement('button');
+            dupBtn.className = 'btn dup-btn row-actions';
+            dupBtn.innerText = 'Duplicate';
+            dupBtn.style.marginRight = '6px';
+            dupBtn.onclick = () => this.duplicateRow(tr, table);
+            actionCell.insertBefore(dupBtn, actionCell.firstChild);
+          });
+        });
+      },
+      duplicateRow(tr, table) {
+        const cells = Array.from(tr.querySelectorAll('td'));
+        const recordId = tr.querySelector('button[onclick*="deleteRecord"]')?.getAttribute('onclick')?.match(/'([^']+)'/g)?.pop()?.replace(/'/g, '');
+        if (!recordId) return;
+        const keyMap = { 'po-table': 'po', 'pur-table': 'purchase', 'cut-table': 'cutting', 'iss-table': 'issueV', 'fin-table': 'finish' };
+        const tableId = table.id || '';
+        let key = keyMap[tableId];
+        if (!key) {
+          if (activeTab === 'master') key = masterTab === 'items' ? 'items' : 'parties';
+          else if (activeTab === 'fabric') key = 'fabric';
+        }
+        if (!key) { Anim.show('Cannot duplicate this record', 'error'); return; }
+        const original = DB.get(key).find(x => x.id === recordId);
+        if (!original) return;
+        const dup = { ...original };
+        delete dup.id; delete dup.createdAt;
+        Object.keys(dup).forEach(k => { if (k.endsWith('No') || k === 'lotNo') dup[k] = (dup[k] || '') + '-COPY'; });
+        DB.add(key, dup);
+        Anim.show('Record duplicated!', 'success');
+        renderContent();
+      }
+    };
+
+    // ==================== KEYBOARD SHORTCUTS (ADDED) ====================
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey && e.key === 's') { e.preventDefault(); document.querySelector('.btn-primary[type="submit"]')?.click(); }
+      if (e.ctrlKey && e.key === 'f') { e.preventDefault(); document.querySelector('.table-search')?.focus(); }
+      if (e.key === 'Escape') { if (editingId) cancelEdit(); }
+    });
+
+    // Auto-init enhancer after everything
+    TableEnhancer.init();
+
+    </script>
 </body>
 </html>
